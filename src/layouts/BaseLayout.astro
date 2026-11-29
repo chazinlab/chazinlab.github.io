@@ -52,7 +52,15 @@ const shareImage = new URL('/og-image.png', Astro.site);
     <link rel="icon" href={versionedPublicPath('/favicon.ico')} sizes="48x48" />
     <link rel="icon" type="image/png" href={versionedPublicPath('/favicon.png')} sizes="192x192" />
     <link rel="apple-touch-icon" href={versionedPublicPath('/apple-touch-icon.png')} />
-    <Font cssVariable="--font-sans" preload />
+    {/* Preload only the weights in the header and page heading: preloading every face (8 files) held up the logo and the home page photo. Bold and italic load as soon as a page uses them. */}
+    <Font
+      cssVariable="--font-sans"
+      preload={[
+        { weight: 400, style: 'normal' },
+        { weight: 500, style: 'normal' },
+        { weight: 600, style: 'normal' },
+      ]}
+    />
   </head>
   <body>
     <a class="skip-link" href="#main">

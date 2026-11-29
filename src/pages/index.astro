@@ -19,7 +19,7 @@ const [themes, featured] = await Promise.all([researchThemes(), featuredPublicat
       <div class="lede mission">
         <home.Content />
       </div>
-      <Figure image={home.data.figure} caption={home.data.caption} priority />
+      <Figure image={home.data.figure} caption={home.data.caption} priority maxHeight={38} />
     </div>
   </section>
 
@@ -68,14 +68,6 @@ const [themes, featured] = await Promise.all([researchThemes(), featuredPublicat
   .mission :global(p) {
     font-size: clamp(1.15rem, 2.2vw, 1.4rem);
     line-height: 1.55;
-  }
-
-  /* A tall image (such as a group photo) is capped so it fits on one screen; a wide figure still fills the width. */
-  .hero :global(figure img) {
-    width: auto;
-    max-width: 100%;
-    height: auto;
-    max-height: 38rem;
   }
 
   /* Flows to any number of themes: two or three side by side on wide screens, stacked on phones. */

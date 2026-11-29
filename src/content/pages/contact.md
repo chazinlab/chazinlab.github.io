@@ -7,8 +7,8 @@ address:
   - Vanderbilt University
   - '465 21st Ave S, 5140 MRB3'
   - 'Nashville, TN 37240-7917'
-# Paste a Google Maps or Apple Maps link and remove the # to show a Directions link.
-# directionsUrl: https://maps.google.com/...
+# A Google Maps or Apple Maps link for the "Directions" link. Remove the line to hide it.
+directionsUrl: https://www.google.com/maps/dir/?api=1&destination=Medical+Research+Building+III,+465+21st+Ave+S,+Nashville,+TN+37232
 ---
 
 ### Graduate Students
