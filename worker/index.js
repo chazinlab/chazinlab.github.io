@@ -176,6 +176,12 @@ async function finishSignIn(request, url, env, deps) {
   } catch (failure) {
     if (!(failure instanceof GitHubError)) throw failure;
     console.error(`A sign-in did not finish: ${failure.message}`);
+    if (failure.limited)
+      return refused(
+        'GitHub asked the Editor to wait',
+        ['GitHub is taking fewer sign-ins for a moment. Nothing is wrong with your account: try again in a minute or two.'],
+        503,
+      );
     return refused('Not signed in', [escape(failure.message)], failure.status === 401 ? 401 : 502);
   }
   if (!who.canPush) {

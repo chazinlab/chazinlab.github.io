@@ -68,6 +68,30 @@ test('without a sign-in, the Editor sends you to GitHub and the API refuses', as
   assert.equal((await call('GET', '/api/draft', undefined, { cookie: 'editor_session=forged' })).status, 401);
 });
 
+test('GitHub asking to wait while signing someone in says so, and asks them to try again in a moment', async () => {
+  const logged = [];
+  const quiet = console.error;
+  console.error = (...args) => logged.push(args.join(' '));
+  try {
+    const signIn = await handle(
+      new Request(`${ORIGIN}/auth/callback?code=c&state=s`, { headers: { cookie: 'editor_state=s' } }),
+      env,
+      {
+        // GitHub's token endpoint, rate limiting this address (as it did once after a burst of sign-ins)
+        fetch: async () => new Response('Too many requests', { status: 429, headers: { 'retry-after': '60' } }),
+      },
+    );
+    const text = await signIn.text();
+    assert.equal(signIn.status, 503);
+    assert.match(text, /GitHub asked the Editor to wait/);
+    assert.match(text, /Sign in again/);
+    // what GitHub said is kept in the Worker's log, to tell a limit from a refusal
+    assert.match(logged.join('\n'), /429.*retry-after: 60/);
+  } finally {
+    console.error = quiet;
+  }
+});
+
 test('signed in, any address under /edit/ is the Editor, sent with a policy that runs none of the content’s scripts', async () => {
   const page = await call('GET', '/edit/people/');
   assert.equal(page.status, 200);
