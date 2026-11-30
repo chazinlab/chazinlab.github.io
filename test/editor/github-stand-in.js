@@ -1,15 +1,16 @@
 // A stand-in for GitHub, for the Editor's tests and for running the Editor on this machine: the few calls of
 // GitHub's API the Editor's Worker makes (worker/repo.js), answered from a real git repository on disk with git's
 // own plumbing, so branches, trees and commits behave as GitHub's do. A commit made through it is by the person whose
-// token made it (`users`), as GitHub makes it. The "Deploy site" workflow's runs are kept here: each push to `main`
-// starts one, which the test finishes (finishRuns), as the workflow would, and is a deployment to github-pages whose
-// status is the run's.
+// token made it (`users`), as GitHub makes it. The "Deploy" workflow's runs are kept here: each push to `main` starts
+// one, which the test finishes (finishRuns), as the workflow would, and is a deployment to the site's environment
+// whose status is the run's.
 
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import { SITE_ENVIRONMENT } from '../../worker/repo.js';
 
 /** Serves a stand-in GitHub for the repository at `dir` (a git working copy or bare repository) on a free port. */
 export const USERS = {
@@ -229,13 +230,13 @@ export async function standInGitHub(dir, { owner = 'chazinlab', name = 'chazinla
           : [200, { path: decodeURIComponent(file), sha: git(['rev-parse', at]).trim() }];
       },
     ],
-    // each run of the deploy workflow is a deployment to github-pages, its status the run's: newest first
+    // each run of the deploy workflow is a deployment to the site's environment, its status the run's: newest first
     [
       'GET',
       /^\/deployments$/,
       (_, __, query) => [
         200,
-        query.get('environment') === 'github-pages'
+        query.get('environment') === SITE_ENVIRONMENT
           ? runs
               .toReversed()
               .slice(0, Number(query.get('per_page') ?? 30))

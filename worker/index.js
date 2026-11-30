@@ -1,19 +1,18 @@
-// The Editor's Worker (wrangler.jsonc), at its own address: the site itself stays on GitHub Pages (docs/adr/0002).
-// It serves the Editor's page and files (built into dist-editor/ by scripts/build-editor.js), signs lab members in
-// with GitHub, and changes the site as the person signed in:
+// The site's Worker (wrangler.jsonc; docs/adr/0002). Cloudflare serves the site's own pages (dist/) without it; only
+// the Editor's addresses come here (assets.run_worker_first). It serves the Editor's page and files (built into
+// dist/edit/ by scripts/build.js), signs lab members in with GitHub, and changes the site as the person signed
+// in:
 //
-//   /                   on to the Editor
 //   /edit/…             the Editor: its page for any address under /edit/ (/edit/people/ edits the People page), its
 //                       own files by name; on to GitHub to sign in first
 //   /api/…              what the Editor asks of the repository, as the person signed in (worker/editor.js)
 //   /auth/signin        starts a sign-in: on to GitHub, which comes back to /auth/callback (the callback the GitHub
 //                       App is set up with)
 //   /auth/callback      GitHub's answer: checks they can change the site, then keeps them signed in (worker/session.js)
-//   /auth/signout       forgets the sign-in
+//   /auth/signout       forgets the sign-in, and goes back to the site
 //
-// Needs the secrets GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET and SESSION_KEY, and the vars GITHUB_REPO, GITHUB_BRANCH and
-// SITE_URL (README, "The Editor"). Until they are set, the Editor says so and nothing else happens.
-// Adapted from the Editor of an earlier site.
+// Needs the secrets GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET and SESSION_KEY, and the vars GITHUB_REPO and GITHUB_BRANCH
+// (README, "The Editor"). Until they are set, the Editor says so and nothing else happens.
 
 import { GitHubError, createGitHub, signInAddress, tokens, whoCanPush } from './github.js';
 import { cookie, open, randomState, readCookie, seal } from './session.js';
@@ -21,6 +20,7 @@ import { createEditor, EditorError } from './editor.js';
 import { createRepo } from './repo.js';
 import { PICTURE_TYPES } from '../lib/content.js';
 import { ERROR } from '../lib/editor-errors.js';
+import { escape } from '../lib/html.js';
 
 const SESSION = 'editor_session';
 const STATE = 'editor_state';
@@ -71,8 +71,6 @@ function answer(body, { status = 200, type = 'application/json', headers = {}, c
 }
 const json = (body, status = 200, cookies = []) => answer(body, { status, cookies });
 const redirect = (location, cookies = []) => answer('', { status: 302, type: 'text/plain', headers: { location }, cookies });
-
-const escape = (text) => String(text).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
 /**
  * A short page for what happens on the way in: a sign-in refused, the Editor not set up. `lines` are HTML, a
@@ -210,14 +208,7 @@ export async function handle(request, env, deps = {}) {
   const isFile = pathname.startsWith('/edit/') && /\.[a-z0-9]+$/i.test(pathname);
   if (isFile) return editorFile(request, env, pathname);
 
-  if (
-    !env.GITHUB_CLIENT_ID ||
-    !env.GITHUB_CLIENT_SECRET ||
-    !env.SESSION_KEY ||
-    !env.GITHUB_REPO ||
-    !env.GITHUB_BRANCH ||
-    !env.SITE_URL
-  ) {
+  if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET || !env.SESSION_KEY || !env.GITHUB_REPO || !env.GITHUB_BRANCH) {
     if (pathname.startsWith('/api/'))
       return json({ error: ERROR.NOT_SET_UP, message: 'The Editor is not set up yet.' }, 503);
     return notice(
@@ -228,8 +219,6 @@ export async function handle(request, env, deps = {}) {
   }
 
   switch (pathname) {
-    case '/':
-      return redirect('/edit/');
     case '/auth/signin':
       return startSignIn(url, env, url.searchParams.get('next'));
     case '/auth/callback':
@@ -238,7 +227,7 @@ export async function handle(request, env, deps = {}) {
       return answer('', {
         status: 302,
         type: 'text/plain',
-        headers: { location: env.SITE_URL },
+        headers: { location: '/' },
         cookies: [cookie(SESSION, '', 0, '/')],
       });
   }
@@ -247,12 +236,17 @@ export async function handle(request, env, deps = {}) {
 
   if (pathname === '/edit' || pathname.startsWith('/edit/')) {
     if (!signedIn?.session) return startSignIn(url, env, pathname === '/edit' ? '/edit/' : pathname + url.search);
-    // any address under /edit is a page of the site, drawn by the Editor's one page
-    const page = await editorFile(request, env, '/edit/index.html');
+    // any address under /edit is a page of the site, drawn by the Editor's one page: asked for as its folder, which
+    // Cloudflare answers with the page itself (asked for by name, it would answer with a redirect to the folder)
+    const page = await editorFile(request, env, '/edit/');
     // never passed on as anything but the page: a redirect would send the browser back where it came from, for ever
     if (page.status !== 200) {
-      console.error(`The Editor's page answered ${page.status} (wrangler.jsonc assets.html_handling must be "none").`);
-      return notice('The Editor could not load', ['Its page is missing from this deploy. Run "Deploy Editor" again.'], 502);
+      console.error(`The Editor's page answered ${page.status}: is it built into dist/edit/ (npm run build)?`);
+      return notice(
+        'The Editor could not load',
+        ['Its page is missing from this deploy. Run "Deploy" again from the Actions tab on GitHub.'],
+        502,
+      );
     }
     for (const set of signedIn.cookies) page.headers.append('set-cookie', set);
     return page;
@@ -282,7 +276,7 @@ export async function handle(request, env, deps = {}) {
     const repo = createRepo(createGitHub(env, session.access, deps));
     const editing = createEditor(repo, {
       main: env.GITHUB_BRANCH,
-      deployed: repo.pagesDeployment,
+      deployed: repo.siteDeployment,
       ...(env.PUBLISH_GRACE_SECONDS !== undefined ? { grace: Number(env.PUBLISH_GRACE_SECONDS) * 1000 } : {}),
       now: deps.now,
     });

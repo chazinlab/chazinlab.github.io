@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import sharp from 'sharp';
-import { buildEditor } from '../scripts/build-editor.js';
+import { build } from '../scripts/build.js';
 import { copyOfRepository, signedInAs, startEditor } from './editor/local-editor.js';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -16,8 +16,9 @@ let scratch, editor, browser, page;
 
 before(async () => {
   scratch = mkdtempSync(join(tmpdir(), 'lab-editor-test-'));
-  await buildEditor({ root, outDir: join(scratch, 'dist-editor'), minify: false });
-  editor = await startEditor({ editorDir: join(scratch, 'dist-editor'), repoDir: copyOfRepository(root, scratch) });
+  const siteDir = join(scratch, 'dist');
+  await build({ root, outDir: siteDir, minify: false, log: () => {} });
+  editor = await startEditor({ siteDir, repoDir: copyOfRepository(root, scratch) });
   browser = await chromium.launch({ channel: 'chrome' });
 });
 
@@ -109,6 +110,25 @@ test("each page is reached from the bar and from the page's own menu, and Back r
   await page.goForward();
   await landedOn('/contact/', 'Contact');
   assert.deepEqual(page.errors, []);
+});
+
+test('the site and the Editor share one address: the site as built, the Editor under /edit, a 404 page elsewhere', async () => {
+  page = await browser.newPage();
+  const site = await page.goto(`${editor.url}/people/`);
+  assert.equal(site.status(), 200);
+  assert.equal((await page.locator('main h1').first().textContent()).trim(), 'People');
+  assert.equal(await page.locator('#bar').count(), 0, 'the site is not the Editor');
+
+  const tidied = await page.goto(`${editor.url}/people`);
+  assert.equal(new URL(tidied.url()).pathname, '/people/');
+
+  const missing = await page.goto(`${editor.url}/no-such-page/`);
+  assert.equal(missing.status(), 404);
+  assert.equal((await page.locator('main h1').textContent()).trim(), 'Page not found');
+
+  await open('/people/');
+  assert.equal(await page.locator('#bar .bar__pages [aria-current="page"]').textContent(), 'People');
+  assert.equal(await page.locator('#bar a', { hasText: 'View site' }).getAttribute('href'), '/people/');
 });
 
 test("changing a member's name and bio shows on the page at once and is kept in the Draft", async () => {

@@ -1,114 +1,101 @@
 # How to update the lab website
 
-You don't need to know how to code. Everything you'll change is plain text in the `content/` folder.
+This guide is for lab members. You don't need to know how to code, and you don't need anyone's help beyond being given access once.
 
-> **Where things are:** the code lives at https://github.com/chazinlab/chazinlab.github.io and the live site is https://chazinlab.github.io.
+| What | Where |
+|---|---|
+| The website | https://chazin-lab.chazinlab.workers.dev |
+| The Editor, where you change it | https://chazin-lab.chazinlab.workers.dev/edit/ |
+| The code and content, on GitHub | https://github.com/chazinlab/chazinlab.github.io |
 
-## The easy way: the Editor
+The old address, chazinlab.github.io, still works: it sends visitors on to the same page at the new one.
 
-The Editor shows the website's own pages, and lets you change them where they are. Ask whoever looks after the website for its address and for access (you need a GitHub account), then:
+## Getting access (once)
 
-1. **Open the Editor** and sign in with GitHub.
-2. **Click what you want to change**: a member's card, a project, the mission, the contact details. A panel opens beside the page with everything about it; what you type shows on the page straight away.
-3. **Add** a member, a former member, a project or a theme with the dashed *+ Add* buttons on the page. *Settings* in the bar at the bottom holds the lab's name and the list of roles.
-4. **Publish** when you're done. Your changes are kept as you make them (the bar says *not live yet*), so you can stop and come back later; nobody sees them until you press Publish. The site updates within a few minutes.
+1. **Make a GitHub account** at https://github.com/signup if you don't have one. It is free; a personal account is fine.
+2. **Ask the lab manager** (or anyone listed as an *Owner* at https://github.com/orgs/chazinlab/people) to give your GitHub username access. They follow [Giving someone access](#giving-someone-access) below.
+3. **Accept the invitation.** GitHub emails it to you; you can also find it at https://github.com/chazinlab/chazinlab.github.io/invitations. It expires after 7 days, so ask again if it has.
+4. **Open the Editor** (link above) and click *Authorize* when GitHub asks. From then on the Editor remembers you on that browser.
 
-- **Photos:** pick any photo, even straight from a phone; the Editor makes it the right size.
-- **Text** such as bios and descriptions can use simple formatting: a blank line starts a new paragraph, `*italic*`, `**bold**`, `[a link](https://example.edu)`.
-- **Changed your mind?** *Discard* throws away everything not yet published. Just after publishing, *Undo publish* puts the site back.
-- If something would break the site (an email address that isn't one, say), the bar says what to fix, and Publish waits until it's fixed.
+If the Editor says *This GitHub account cannot change the site*, you are signed in to GitHub with an account that hasn't been given access (or the invitation isn't accepted yet). Check which account the message names.
 
-Everything below is the other way: editing the files on GitHub directly. It still works, and is how to change anything the Editor doesn't cover.
+### Giving someone access
 
-## The basics: editing a file on GitHub
+For an owner of the `chazinlab` organization:
 
-1. Go to the website's repository on GitHub and open the file you want to change.
-2. Click the **pencil icon** (Edit this file).
-3. Make your change.
-4. Click **Commit changes…**, write a short note such as "Update Jane's bio", and confirm.
+1. Go to https://github.com/chazinlab/chazinlab.github.io/settings/access.
+2. Click *Add people*, type their GitHub username or email, choose the role **Write**, and click *Add*.
+3. Tell them to accept the invitation from their email.
 
-The website rebuilds itself within a few minutes. If something is wrong with the file, the old version of the site stays up, and GitHub shows a red ✗ next to your change. Click it to see which file and line need fixing.
+To take access away when someone leaves the lab, open the same page, find them, and click *Remove*.
 
-## How content files are laid out
+To make someone an owner (so they can give others access): https://github.com/orgs/chazinlab/people, find them (invite them to the organization first if they aren't listed), then *Change role → Owner*. Keep at least two owners at all times, so the lab is never locked out.
 
-Each current member and project is one `.md` file. The part between the two `---` lines holds **settings**; the text below them is what appears on the page:
+## Using the Editor
 
-```markdown
----
-name: Jane Doe
-role: Graduate Student
----
+The Editor shows the website's own pages. You change things where they are, and see each change at once.
 
-Jane studies how proteins repair damaged DNA. Outside the lab she plays the cello.
-```
+- **Moving around:** the bar at the bottom has the pages (Home, Research, People, Publications, Contact). The links at the top of each page work too.
+- **Changing something:** click it: a member's card, a project, a theme, the mission, the home page photo, the contact details in the footer. A panel opens beside the page with everything about it. What you type shows on the page straight away.
+- **Your changes are kept as you go.** The bar says *Saving…*, then *1 change not live yet*. You can close the browser and come back later; nothing is lost. Nobody sees them on the website until you press **Publish**.
 
-- Lines starting with `#` inside the settings are notes. They're ignored, so you can "switch on" a setting by deleting the `#`.
-- If a value contains a colon (`:`), wrap it in quotes: `caption: 'RPA: the single-stranded DNA binding protein'`.
-- Anything marked `[Placeholder]` still needs real text.
+### Common tasks
 
-## Common tasks
+- **Add a member:** on the People page, click the dashed *+ Add a member* card. Fill in their name (as it should appear, e.g. *Jane Doe, Ph.D.*), role, bio, email, and photo. The page puts people in order by role and last name automatically.
+- **When someone leaves:** click their card, then *Move to alumni…*, and say where they are now (or leave it empty). Their card leaves the People page, and they are listed with the alumni.
+- **Update where an alumnus is now:** click their name in the alumni list on the People page.
+- **Add a former member who was never on the site:** *+ Add a former member*, under the alumni list.
+- **Roles** (Graduate Student, Postdoctoral Fellow, …) and the order they appear in: *Roles and their order…* at the top of the People page.
+- **Research:** on the Research page, click a theme or a project to change it, *+ Add a project* under a theme, or *+ Add a research theme* at the bottom. The ↑ and ↓ buttons in a panel change the order. A project's *Key papers* are chosen from the publication list.
+- **Home page:** click the mission sentence, the large photo, or the publications list (to choose which papers are featured; with none chosen, the five most recent show).
+- **Contact details** (address, phone, email, directions link, "Joining the lab"): click them on the Contact page, or in the footer of any page.
+- **Lab name, department, and the PI's name as PubMed writes it:** *Settings* in the bottom bar.
+- **Removing something:** *Remove…* at the bottom of its panel. It asks first.
 
-### Add a new lab member
-1. Open `content/people/current/` and copy any existing file. Name the copy after the person, for example `jane-doe.md`.
-2. Change `name` and `role`. Then write their bio below the `---`.
-   - The page places people by `role` automatically, and sorts people with the same role by last name, so there is nothing to renumber.
-   - `role` must match one of the roles listed in `content/people/roles.yaml` exactly, including capital letters. To use a new role, or to change which roles come first, edit the list in that file.
-3. **Photo (optional):** upload a head-and-shoulders photo, upright (taller than wide), about 800 x 1000 pixels (see [Image sizes](#image-sizes)), to `content/people/current/photos/` (for example `jane-doe.jpg`), then add the line `photo: ./photos/jane-doe.jpg` to the settings.
-4. **Email (optional):** add `email: jane.doe@vanderbilt.edu`.
+### Photos and figures
 
-### When someone leaves the lab
-1. Open `content/people/alumni.yaml`, the list of all alumni, and add two lines for them anywhere in the list:
-   ```yaml
-   - name: Jane Doe
-     now: Postdoctoral Fellow, Stanford University
-   ```
-   `now` is where they are today; leave that line out if you don't know yet. The People page sorts alumni by last name automatically. Each name may be listed only once.
-2. Delete their file (and photo) from `content/people/current/`.
+Pick any photo or image, even straight from a phone (iPhone photos included). The Editor makes it the right size and turns it upright. For a member, choose an upright head-and-shoulders photo. For a figure, always write a caption that describes it: it is also read aloud to people who can't see the image.
 
-### Update where an alumnus is now
-Open `content/people/alumni.yaml`, find their name, and change the `now` line below it.
+### Text formatting
 
-### Add or edit a research project
-- Projects live in `content/research/`, one file per project.
-- `theme` is the file name of a theme in `content/themes/`, without `.md`, for example `genome-maintenance`.
-- `order` sets the project's position within its theme: lower numbers come first, and the numbers don't need to run without gaps.
-- **Figure:** upload the image to `content/research/figures/`, then set `figure: ./figures/your-image.png`. Always write a `caption` that describes the image. See [Image sizes](#image-sizes) before uploading.
-- **Key papers:** list PubMed IDs (the number at the end of a PubMed link), for example `keyPapers: [38500596, 38466836]`. The paper must already be on the Publications page.
+Bios, summaries and descriptions can use simple formatting: a blank line starts a new paragraph, `*italic*`, `**bold**`, and `[a link](https://example.edu)`.
 
-### Edit or add a research theme
-Themes live in `content/themes/`, one file per theme. Change `name` or the summary text below the `---`. To add a theme, copy an existing theme file and give it a new file name (for example `metal-homeostasis.md`). Projects then use that file name as their `theme`. `order` sets the theme's position on the Home and Research pages.
+### Publish, Discard, Undo publish
 
-### Change the home page text or figure
-Edit `content/pages/home.md`. The sentence below the `---` is the mission statement. To add the figure, upload the image to `content/pages/` and set `figure: ./your-image.png`. Always keep a `caption` that describes the image. See [Image sizes](#image-sizes) before uploading.
+- **Publish** puts all the changes not live yet on the website. The bar says *Going live…*; the site updates within a few minutes, and the Editor waits until it has (you can't make changes during that time). It then says *Your changes are live.*
+- **Discard** throws away everything not yet published, and asks first. The website stays as it is.
+- **Undo publish** appears just after a publish, and puts the website back as it was before it.
 
-### Feature papers on the home page
-In `content/pages/home.md`, list PubMed IDs: `featuredPapers: [38500596, 38466836]`. Leave it as `[]` to show the five most recent papers instead.
+Everyone who edits shares one set of changes not live yet. If two people edit at once, both their changes are kept, and Publish publishes both.
 
-### Change the address, email, directions link or "Joining the lab" text
-Edit `content/pages/contact.md`. The settings at the top hold Dr. Chazin's name, the email, the phone number, the address (one line per `-`) and the directions link. The text below the `---` is the "Joining the lab" section. The address also appears in the footer of every page.
+## When something goes wrong
 
-### Change the lab's name or department
+The bar at the bottom always says what is happening. What it can say, and what to do:
 
-Edit `content/site.yaml`. `name` and `affiliation` appear at the top of the home page and in every page's title. `piPubmedName` is how PubMed writes Dr. Chazin's name: it is shown in bold in citations, and the publication list is every PubMed paper with that author.
+| The bar says | What to do |
+|---|---|
+| **Fix this before publishing: …** | A change would break the site, for example an email address that isn't one. The message names what; fix it and Publish becomes available again. |
+| **Going live…** for a long time | Wait: it usually takes a few minutes, and never more than 15. The bar says the latest time it should be done by; after that it stops waiting and says what went wrong. |
+| **Your last publish has not reached the site.** | Your changes are safe in the Editor. Open https://github.com/chazinlab/chazinlab.github.io/actions, click the newest *Deploy* run with a red ✗, and click the failed step to read why. Usually it is a content problem the message names; fix it in the Editor and Publish again. If a step failed for no reason you can see, click *Re-run jobs*. |
+| **You were signed out.** | Reload the page and sign in again. Your changes are kept. |
+| **… also changed on GitHub while you were editing.** | Someone changed the same thing directly on GitHub. Look at what they changed (the Actions or Commits page) before publishing over it. |
+| **Something went wrong** / **GitHub asked the Editor to wait** | Wait a minute and try again. Your changes are safe. |
 
-### Image sizes
+If the website itself shows something wrong after a publish, press **Undo publish** in the Editor (or fix it and publish again).
 
-The website shrinks every image for visitors automatically, but the file you upload is kept in the project's history forever, so please don't upload straight from a camera or phone.
-
-- **Headshots:** about 800 x 1000 pixels (upright), and no smaller than 400 x 500. Under 500 KB.
-- **Figures and the home page photo:** about 1600 pixels wide. Under 1 MB.
-- Use `.jpg` for photos and `.png` for diagrams with text or sharp lines.
-
-To shrink an image on a Mac, open it in Preview, choose **Tools > Adjust Size…**, set the width or height, and save. On Windows, open it in Photos and choose **Resize image**.
+If the Editor says it *could not load* or *is not set up*, the site's setup needs attention; the README's [Handing the site over](README.md#handing-the-site-over) and [The Editor](README.md#the-editor) sections say how it is put together.
 
 ## Publications
 
-The publication list comes from PubMed automatically: every paper matching `Chazin WJ[Author]`, not counting errata and preprints. **Don't edit `data/publications.json` by hand.** It gets replaced every time the list refreshes.
+The publication list comes from PubMed automatically: every paper with Dr. Chazin as an author (as *Settings* names him), not counting errata and preprints. It refreshes itself on the 1st of every month.
 
-- New papers usually show up within a month.
-- To refresh right away, someone with the code on their computer runs `npm run publications`.
-- If a paper by a different "Chazin WJ" ever shows up, ask whoever maintains the site to adjust the PubMed search in `scripts/fetch-publications.js`.
+To refresh it now: open https://github.com/chazinlab/chazinlab.github.io/actions/workflows/refresh-publications.yml, click *Run workflow*, then the green *Run workflow* button. The website updates a few minutes after it finishes.
+
+If a paper by someone else with the same name ever shows up, tell whoever looks after the website.
 
 ## Getting help
 
-If a change breaks the build and you can't tell why, undo it: on GitHub, open the file's **History**, open the previous version, and copy its text back.
+- **A change broke something and you can't tell why:** in the Editor, *Undo publish*.
+- **The Editor itself won't open:** whoever looks after the website can change the content files directly on GitHub ([docs/editing-files-on-github.md](docs/editing-files-on-github.md)).
+- **Words used here** (Theme, Project, Member, Role, Alumnus, Key paper, Featured paper, Draft, Publish): [GLOSSARY.md](GLOSSARY.md).
+- **How the site is built and hosted, and taking it over:** [README.md](README.md).

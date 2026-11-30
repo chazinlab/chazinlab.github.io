@@ -1,5 +1,5 @@
 # Runs every test, the Editor's in a real browser included, on every push (but the Draft's) and pull request.
-# (Deploy site runs only the site's own tests, so a Publish from the Editor goes live without waiting on these.)
+# (Deploy runs only the site's own tests, so a Publish from the Editor goes live without waiting on these.)
 name: Test
 
 on:

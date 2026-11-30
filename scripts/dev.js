@@ -41,7 +41,7 @@ const RELOADER = `<script>new EventSource('/__reload').onmessage = () => locatio
 
 async function rebuild() {
   try {
-    await build({ root, outDir });
+    await build({ root, outDir, editor: false });
     failure = null;
   } catch (error) {
     failure = error;

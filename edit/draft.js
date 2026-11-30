@@ -4,7 +4,7 @@
 // loses anything. Pictures go up as they are added. Every so often the Draft is read again, for what someone else did.
 // Where the Draft stands (status()) is worked out here; edit/app.js only shows it. It asks the Worker through
 // `request` (edit/api.js) and follows the page through `page`, so a test can stand in for both
-// (test/edit-draft.test.js). Adapted from the Editor of an earlier site.
+// (test/edit-draft.test.js).
 
 import { ERROR } from '../lib/editor-errors.js';
 import { ApiError, api, isApiError } from './api.js';

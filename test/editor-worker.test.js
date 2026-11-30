@@ -8,7 +8,6 @@ import { seal } from '../worker/session.js';
 import { standInGitHub, tempRepo, USERS } from './editor/github-stand-in.js';
 
 const ORIGIN = 'https://editor.example.workers.dev';
-const SITE_URL = 'https://chazinlab.example';
 const KEY = 'a test key';
 
 /** The site's content and publication list, as the repository holds them, with a photo and a figure. */
@@ -30,7 +29,6 @@ const env = {
   GITHUB_CLIENT_ID: 'id',
   GITHUB_CLIENT_SECRET: 'secret',
   SESSION_KEY: KEY,
-  SITE_URL,
   ASSETS: { fetch: async () => new Response('<!doctype html>the Editor', { headers: { 'content-type': 'text/html' } }) },
 };
 const deps = {};
@@ -146,6 +144,26 @@ test('the Editor’s page is never passed on as a redirect, which would send the
   const response = await handle(new Request(`${ORIGIN}/edit/`, { headers: { cookie: member } }), tidying, deps);
   assert.equal(response.status, 502);
   assert.equal(response.headers.get('location'), null);
+});
+
+test('every address under /edit is the Editor’s one page, asked of the site’s files as its folder', async () => {
+  const asked = [];
+  const recording = {
+    ...env,
+    ASSETS: { fetch: async (request) => (asked.push(new URL(request.url).pathname), env.ASSETS.fetch(request)) },
+  };
+  for (const path of ['/edit', '/edit/', '/edit/people/']) {
+    const response = await handle(new Request(`${ORIGIN}${path}`, { headers: { cookie: member } }), recording, deps);
+    assert.equal(response.status, 200, path);
+  }
+  assert.deepEqual(asked, ['/edit/', '/edit/', '/edit/']);
+});
+
+test('signing out forgets the sign-in and goes back to the site, on the same address', async () => {
+  const response = await handle(new Request(`${ORIGIN}/auth/signout`, { headers: { cookie: member } }), env, deps);
+  assert.equal(response.status, 302);
+  assert.equal(response.headers.get('location'), '/');
+  assert.match(response.headers.get('set-cookie'), /^editor_session=;.*Max-Age=0/i);
 });
 
 test('a change comes only from the Editor’s own page', async () => {

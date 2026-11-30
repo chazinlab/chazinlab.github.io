@@ -1,7 +1,7 @@
 // GitHub, as the Editor's Worker meets it, as the person signed in: their sign-in through the lab's GitHub App
 // (README, "The Editor"), whether they can change the site, and calls to the repository's API with their token, so
-// every commit is theirs and starts the "Deploy site" workflow. Every call takes the `fetch` to use, so the tests can
-// answer for GitHub. Adapted from the Editor of an earlier site.
+// every commit is theirs and starts the "Deploy" workflow. Every call takes the `fetch` to use, so the tests can
+// answer for GitHub.
 
 const API = 'https://api.github.com';
 const headers = (token) => ({

@@ -1,6 +1,5 @@
 // Small pieces of the Editor's own interface: making elements, fields, sheets (a dialog that rises from the bottom on a
-// phone and sits in the middle on a laptop) for questions, and short messages. Adapted from the Editor of an earlier
-// site.
+// phone and sits in the middle on a laptop) for questions, and short messages.
 
 /** An element: `h('button', { class: 'x', onclick }, 'Text', child)`. Attributes set to false or null are left out. */
 export function h(tag, attributes = {}, ...children) {

@@ -1,11 +1,11 @@
 // What the Editor does with the repository (worker/repo.js): the Draft, kept on its own branch, one commit per save;
-// Publish, which puts the Draft's changes on `main` in one commit, for the "Deploy site" workflow to build and
-// publish; Discard; and Undo publish. Nothing here knows what the content means: it moves files.
+// Publish, which puts the Draft's changes on `main` in one commit, for the "Deploy" workflow to build and publish;
+// Discard; and Undo publish. Nothing here knows what the content means: it moves files.
 //
 // While a Publish goes live, the Draft holds still, so nothing is changed on files about to change under it. Whether
-// it is live is told by GitHub: the "Deploy site" workflow records each deploy to GitHub Pages as a deployment of a
-// commit, with a status (worker/repo.js pagesDeployment), which says at once whether it went live or failed, with no
-// cache between. An empty Draft (one that changes nothing) shows `main` as it is.
+// it is live is told by GitHub: each deploy of the "Deploy" workflow is recorded as a deployment of a commit to the
+// environment `site`, with a status (worker/repo.js siteDeployment), which says at once whether it went live or
+// failed, with no cache between. An empty Draft (one that changes nothing) shows `main` as it is.
 //
 // The Draft branch only ever moves forward. Every save, picture, publish and discard is a commit that comes after the
 // Draft as it was read, and the branch is moved onto it only from there (worker/repo.js `move`), so nothing anyone
@@ -54,7 +54,7 @@ function summary(verb, paths) {
 
 /**
  * The Editor on `repo`. `main` is the branch the site is published from; `deployed()` resolves to the newest deploy of
- * the site, { commit, state } (repo.pagesDeployment), or null; `grace` is how long a publish may take to go live.
+ * the site, { commit, state } (repo.siteDeployment), or null; `grace` is how long a publish may take to go live.
  */
 export function createEditor(repo, { main: MAIN = 'main', deployed, grace = GRACE, now = () => Date.now() } = {}) {
   /**
@@ -138,8 +138,8 @@ export function createEditor(repo, { main: MAIN = 'main', deployed, grace = GRAC
 
   /**
    * Saves files into the Draft (`files`: content files' paths to their text, or null to remove one; a picture can only
-   * be removed, wherever it is under content/ and however it is named), on top of `head`, the Draft the browser last read: one commit. Moved since (someone else saved),
-   * nothing is saved, and 409.
+   * be removed, wherever it is under content/ and however it is named), on top of `head`, the Draft the browser last
+   * read: one commit. Moved since (someone else saved), nothing is saved, and 409.
    */
   async function save({ head, files }) {
     expect(typeof head === 'string', 'a Draft');
@@ -169,7 +169,7 @@ export function createEditor(repo, { main: MAIN = 'main', deployed, grace = GRAC
     if (typeof path !== 'string' || !isPicturePath(path)) {
       throw new EditorError(
         415,
-        'type',
+        ERROR.TYPE,
         `The Editor keeps pictures as ${Object.keys(PICTURE_TYPES).join(', ')} in the content's picture folders.`,
       );
     }
@@ -181,7 +181,7 @@ export function createEditor(repo, { main: MAIN = 'main', deployed, grace = GRAC
       sha = await repo.blob(base64);
     } catch (error) {
       if (error instanceof NotBase64)
-        throw new EditorError(400, 'not-base64', 'The picture did not arrive whole. Try again.');
+        throw new EditorError(400, ERROR.NOT_BASE64, 'The picture did not arrive whole. Try again.');
       throw error;
     }
     const dot = path.lastIndexOf('.');

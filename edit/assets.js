@@ -2,18 +2,17 @@
 // (lib/render/components.js), as the build hands in its own. The build points at resized copies it makes with sharp;
 // the Editor has no sharp, so it shows each picture itself, from the Draft, at the same size on the page: it measures
 // each picture once, so the renderer writes the same width and height on it as the build does, and the page lays out
-// the same.
+// the same. Fonts, logos and icons are the site's own, at the addresses the build published them at (editor:site).
 
+import { files as published, publicFiles } from 'editor:site';
+import { LOGOS } from '../lib/render/layout.js';
 import { isPicture } from './changes.js';
 
-/** Where the Editor's Worker serves its own copy of the site's files (assets/, public/: scripts/build-editor.js). */
-const OWN = '/edit/';
-
-/** A picture's address: in the Draft by its blob, which never changes; the logos from the Editor's own files. */
+/** A picture's address: in the Draft by its blob, which never changes; a logo where the site publishes it. */
 export function pictureUrl(files, path) {
   const value = files[path];
   if (isPicture(value)) return `/api/media?sha=${value.sha}&type=${path.split('.').pop()}`;
-  return `${OWN}${path}`;
+  return published[path];
 }
 
 /** The size a picture shows at while it can't be measured (gone, or not loaded): a wide figure. */
@@ -51,16 +50,15 @@ export function createAssets() {
       return { src, width, height };
     },
 
-    file: (path) => `${OWN}${path}`,
-    publicFile: (path) => `${OWN}public${path}`,
+    file: (path) => published[path],
+    publicFile: (path) => publicFiles[path],
   };
 }
 
 /** Every picture the content shows, as paths under the site: the logos, the home figure, figures and photos. */
 export function picturesOf(content) {
   return [
-    'assets/chazin-lab-logo-white.png',
-    'assets/vanderbilt-v.png',
+    ...Object.values(LOGOS),
     content.home.figure,
     ...content.projects.map((project) => project.figure),
     ...content.members.map((member) => member.photo),

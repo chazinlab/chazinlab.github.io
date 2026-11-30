@@ -1,6 +1,7 @@
-# Builds the site and publishes it to GitHub Pages.
-# Runs on every push to main, after each monthly publication refresh, and on demand.
-name: Deploy site
+# Builds the site and its Editor and publishes them to Cloudflare (wrangler.jsonc; docs/adr/0002), then leaves pages
+# at the old address, chazinlab.github.io, that send visitors on to the new one (scripts/build-forwarding.js).
+# Runs on every push to main (a Publish from the Editor is one), after each monthly publication refresh, and on demand.
+name: Deploy
 
 on:
   push:
@@ -14,36 +15,68 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # One deploy at a time; a newer one waits instead of interrupting a deploy in progress.
 concurrency:
-  group: pages
+  group: deploy
   cancel-in-progress: false
 
 jobs:
-  build:
+  site:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    # GitHub records each run of this job as a deployment of its commit to the environment `site`, with its status:
+    # how the Editor tells when a Publish is live (worker/repo.js siteDeployment)
+    environment:
+      name: site
+      url: ${{ steps.address.outputs.url }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: main
+      # the site's address, as lib/site-url.js gives it, for the link GitHub shows with each deploy
+      - id: address
+        run: node --input-type=module -e "import { SITE_URL } from './lib/site-url.js'; console.log('url=' + SITE_URL)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
       - run: npm ci
+      # the site's own tests only, so a Publish goes live without waiting on the Editor's browser tests (Test runs them)
       - run: npm run test:site
+      # the site and the Editor, into dist/
       - run: npm run build
+      - name: Deploy to Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # The Editor's sign-in, handed to the Worker with every deploy, so they are kept in one place: here. Until
+          # they are set, the Editor says it is not set up (the site itself is served regardless).
+          EDITOR_GITHUB_CLIENT_ID: ${{ secrets.EDITOR_GITHUB_CLIENT_ID }}
+          EDITOR_GITHUB_CLIENT_SECRET: ${{ secrets.EDITOR_GITHUB_CLIENT_SECRET }}
+          EDITOR_SESSION_KEY: ${{ secrets.EDITOR_SESSION_KEY }}
+        run: |
+          # as JSON, which wrangler reads as it is (a .env file would expand a $ in a secret)
+          secrets="$RUNNER_TEMP/worker-secrets.json"
+          trap 'rm -f "$secrets"' EXIT
+          (umask 077 && node -e '
+            const { EDITOR_GITHUB_CLIENT_ID: id, EDITOR_GITHUB_CLIENT_SECRET: secret, EDITOR_SESSION_KEY: key } = process.env;
+            const all = id && secret && key;
+            process.stdout.write(JSON.stringify(all ? { GITHUB_CLIENT_ID: id, GITHUB_CLIENT_SECRET: secret, SESSION_KEY: key } : {}));
+          ' > "$secrets")
+          npx --yes wrangler@4.162.0 deploy --secrets-file "$secrets"
+      - run: node scripts/build-forwarding.js
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: dist-forwarding
 
-  deploy:
-    needs: build
+  # the old address: GitHub Pages, now only sending visitors on to the site
+  forwarding:
+    needs: site
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

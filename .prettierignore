@@ -2,9 +2,9 @@
 content/
 data/
 *.md
-plans/
 package-lock.json
 dist/
+dist-forwarding/
 .cache/
 .claude/
-dist-editor/
+.wrangler/

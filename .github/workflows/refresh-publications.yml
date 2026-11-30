@@ -1,5 +1,5 @@
 # Refreshes data/publications.json from PubMed once a month
-# and commits it if anything changed. "Deploy site" then republishes.
+# and commits it if anything changed. "Deploy" then republishes.
 name: Refresh publications
 
 on:

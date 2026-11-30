@@ -1,24 +1,25 @@
-// The Editor's Worker on Cloudflare (worker/index.js; docs/adr/0002). The site itself is on GitHub Pages; this serves
-// only the Editor, at its own address. Deployed by .github/workflows/deploy-editor.yml, which also hands it its
-// secrets (GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, SESSION_KEY) from the repository's EDITOR_… secrets.
+// The site and its Editor, on one Cloudflare Worker (docs/adr/0002). Cloudflare serves the built site (dist/, the
+// Editor's files in dist/edit/) by itself; only the Editor's addresses reach the Worker (worker/index.js), which
+// decides what needs a sign-in. Deployed by .github/workflows/deploy.yml, which also hands it its secrets
+// (GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, SESSION_KEY) from the repository's EDITOR_… secrets.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "chazin-lab-editor",
+  "name": "chazin-lab",
   "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
   "assets": {
-    "directory": "./dist-editor",
+    "directory": "./dist",
     "binding": "ASSETS",
-    // every request comes to the Worker first: it decides what needs a sign-in
-    "run_worker_first": true,
-    // and which page an address shows, so a file is served exactly as named: left to tidy addresses, Cloudflare would
-    // answer the Editor's own page (/edit/index.html) with a redirect to /edit/, and the Editor would never load
-    "html_handling": "none",
+    // tidy addresses: /people/ is people/index.html, and /people/index.html redirects to /people/
+    "html_handling": "auto-trailing-slash",
+    // an address with no page answers with the site's own 404 page
+    "not_found_handling": "404-page",
+    // the Editor's addresses come to the Worker first; everything else is the site, served as built
+    "run_worker_first": ["/edit", "/edit/*", "/api/*", "/auth/*"],
   },
   "vars": {
     "GITHUB_REPO": "chazinlab/chazinlab.github.io",
     "GITHUB_BRANCH": "main",
-    "SITE_URL": "https://chazinlab.github.io",
   },
   "observability": { "enabled": true },
 }

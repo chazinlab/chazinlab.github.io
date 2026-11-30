@@ -9,6 +9,8 @@ import { FILES } from '../lib/content.js';
 
 /** The branch the Editor's Draft is kept on. */
 export const DRAFT = 'draft';
+/** The GitHub environment the "Deploy" workflow publishes the site to (.github/workflows/deploy.yml). */
+export const SITE_ENVIRONMENT = 'site';
 
 /** A picture sent as something other than base64 text. */
 export class NotBase64 extends Error {}
@@ -207,13 +209,16 @@ export function createRepo(github) {
   /** A blob's bytes, as a Response. */
   const blobBytes = (sha) => github.raw(`/git/blobs/${sha}`);
 
+  /** The contents API's address of a file at a commit. */
+  const contentsPath = (sha, path) => `/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${sha}`;
+
   /** A file's bytes at a commit, as a Response. */
-  const file = (sha, path) => github.raw(`/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${sha}`);
+  const file = (sha, path) => github.raw(contentsPath(sha, path));
 
   /** Whether a file is at `path` at a commit. */
   async function exists(sha, path) {
     try {
-      await github.rest('GET', `/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${sha}`);
+      await github.rest('GET', contentsPath(sha, path));
       return true;
     } catch (error) {
       if (error instanceof GitHubError && error.status === 404) return false;
@@ -222,12 +227,12 @@ export function createRepo(github) {
   }
 
   /**
-   * The newest deploy to GitHub Pages: { commit, state } (state: GitHub's word for its newest status, such as
-   * in_progress, success or failure), or null when there has been none. The "Deploy site" workflow makes one for each
-   * commit it publishes (actions/deploy-pages, environment github-pages).
+   * The newest deploy of the site: { commit, state } (state: GitHub's word for its newest status, such as
+   * in_progress, success or failure), or null when there has been none. GitHub records one for each commit the
+   * "Deploy" workflow publishes, as a deployment to its environment `site` (.github/workflows/deploy.yml).
    */
-  async function pagesDeployment() {
-    const [newest] = await github.rest('GET', '/deployments?environment=github-pages&per_page=1');
+  async function siteDeployment() {
+    const [newest] = await github.rest('GET', `/deployments?environment=${SITE_ENVIRONMENT}&per_page=1`);
     if (!newest) return null;
     const [status] = await github.rest('GET', `/deployments/${newest.id}/statuses?per_page=1`);
     return { commit: newest.sha, state: status?.state ?? 'pending' };
@@ -247,6 +252,6 @@ export function createRepo(github) {
     file,
     exists,
     blobBytes,
-    pagesDeployment,
+    siteDeployment,
   };
 }

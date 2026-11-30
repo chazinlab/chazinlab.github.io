@@ -1,8 +1,11 @@
 # build output
 dist/
-dist-editor/
+dist-forwarding/
 # resized pictures kept between builds (scripts/build/images.js)
 .cache/
+
+# wrangler dev's local state
+.wrangler/
 
 # dependencies
 node_modules/

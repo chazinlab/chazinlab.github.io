@@ -1,7 +1,6 @@
 // A lab member's sign-in to the Editor, kept in their browser as a cookie sealed with AES-GCM under SESSION_KEY (a
 // Worker secret): the browser holds their GitHub token but can neither read nor change it, and a cookie sealed under
 // another key, or tampered with, opens as nothing. Uses only Web Crypto, which Workers and Node both have.
-// Adapted from the Editor of an earlier site.
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();

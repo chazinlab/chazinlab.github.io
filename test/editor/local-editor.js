@@ -1,8 +1,9 @@
-// The Editor running on this machine, as it runs on Cloudflare: its files (dist-editor/) and every request answered by
-// the very Worker (worker/index.js), which talks to a stand-in GitHub (./github-stand-in.js) holding a copy of the
-// repository. Nobody signs in with GitHub here: a browser without a sign-in is given a lab member's, sealed as the
-// Worker seals one (signedInAs gives another's). Each deploy is the stand-in's too (finishRunsAfter). For the Editor's browser tests, and for trying the Editor without touching the real
-// repository (`npm run edit`).
+// The site and its Editor running on this machine, as they run on Cloudflare: the built files (dist/), served as
+// wrangler.jsonc says, and the Editor's addresses answered by the very Worker (worker/index.js), which talks to a
+// stand-in GitHub (./github-stand-in.js) holding a copy of the repository. Nobody signs in with GitHub here: a browser
+// without a sign-in is given a lab member's, sealed as the Worker seals one (signedInAs gives another's). Each deploy is
+// the stand-in's too (finishRunsAfter). For the Editor's browser tests, and for trying the Editor without touching the
+// real repository (`npm run edit`).
 
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -28,37 +29,56 @@ const TYPES = {
 
 /** The key this machine seals sign-ins with. */
 export const SESSION_KEY = 'the key this machine seals sign-ins with';
-/** Where the site is: where signing out leads. */
-const SITE_URL = 'https://chazinlab.github.io';
-
-/** How the Worker's assets are set to treat HTML addresses (wrangler.jsonc assets.html_handling), as Cloudflare reads it. */
-function htmlHandling() {
+/** How the Worker's static files are served (wrangler.jsonc `assets`), as Cloudflare reads it. */
+export function assetSettings() {
   const text = fs.readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8');
   // JSON with comments: whole-line comments and trailing commas, which is all wrangler.jsonc has
   const json = text.replace(/^\s*\/\/.*$/gm, '').replace(/,(\s*[}\]])/g, '$1');
-  return JSON.parse(json).assets?.html_handling ?? 'auto-trailing-slash';
+  const {
+    html_handling = 'auto-trailing-slash',
+    not_found_handling = 'none',
+    run_worker_first = false,
+  } = JSON.parse(json).assets ?? {};
+  return { htmlHandling: html_handling, notFound: not_found_handling, workerFirst: run_worker_first };
+}
+
+/** Whether a request for `pathname` goes to the Worker before the static files (run_worker_first: true, or patterns). */
+export function goesToWorker(pathname, workerFirst) {
+  if (typeof workerFirst === 'boolean') return workerFirst;
+  return workerFirst.some((pattern) =>
+    pattern.endsWith('*') ? pathname.startsWith(pattern.slice(0, -1)) : pathname === pattern,
+  );
 }
 
 /**
- * The Editor's built files, answered the way Cloudflare's assets are. Unless html_handling is "none", Cloudflare
- * answers a folder's index.html with a redirect to the folder (/edit/index.html → /edit/), and the folder with its
- * index.html; so does this.
+ * The built site and its Editor (dist/), answered the way Cloudflare's static files are. With tidy addresses (any
+ * html_handling but "none"), a folder's index.html is answered with a redirect to the folder (/edit/index.html →
+ * /edit/), the folder with its index.html, and a folder named without its slash with a redirect to it. With
+ * not_found_handling "404-page", an address with nothing there gets the site's 404.html.
  */
-function assets(dir) {
-  const tidy = htmlHandling() !== 'none';
+function assets(dir, { htmlHandling, notFound }) {
+  const tidy = htmlHandling !== 'none';
+  const fileAt = (pathname) => {
+    const file = path.join(dir, decodeURIComponent(pathname));
+    return file.startsWith(dir) && fs.existsSync(file) && fs.statSync(file).isFile() ? file : null;
+  };
+  const serve = (file, status = 200) =>
+    new Response(fs.readFileSync(file), {
+      status,
+      headers: { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' },
+    });
   return {
     async fetch(request) {
-      const url = new URL(request.url);
-      let { pathname } = url;
+      const { pathname } = new URL(request.url);
       if (tidy && pathname.endsWith('/index.html'))
         return new Response(null, { status: 307, headers: { location: pathname.slice(0, -'index.html'.length) } });
-      if (tidy && pathname.endsWith('/')) pathname += 'index.html';
-      const file = path.join(dir, decodeURIComponent(pathname));
-      if (!file.startsWith(dir) || !fs.existsSync(file) || !fs.statSync(file).isFile())
-        return new Response('Not found', { status: 404 });
-      return new Response(fs.readFileSync(file), {
-        headers: { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' },
-      });
+      if (tidy && pathname.endsWith('/') && fileAt(`${pathname}index.html`)) return serve(fileAt(`${pathname}index.html`));
+      if (tidy && !path.extname(pathname) && fileAt(`${pathname}/index.html`))
+        return new Response(null, { status: 307, headers: { location: `${pathname}/` } });
+      const file = fileAt(pathname);
+      if (file) return serve(file);
+      if (notFound === '404-page' && fileAt('/404.html')) return serve(fileAt('/404.html'), 404);
+      return new Response('Not found', { status: 404 });
     },
   };
 }
@@ -96,19 +116,21 @@ export async function signedInAs(token = 'member-token') {
 }
 
 /**
- * Serves the Editor built in `editorDir` (dist-editor/), its Draft kept in the git repository at `repoDir` (through a
- * stand-in GitHub). Resolves to { url, github, env, close }. With `finishRunsAfter` (ms), each run of the deploy
+ * Serves the site and its Editor built in `siteDir` (dist/, the Editor in dist/edit/), as Cloudflare does: the Editor's
+ * addresses answered by the Worker, the rest by the built files. Its Draft is kept in the git repository at `repoDir`
+ * (through a stand-in GitHub). Resolves to { url, github, env, close }. With `finishRunsAfter` (ms), each run of the deploy
  * workflow finishes by itself after that long, as on GitHub.
  */
-export async function startEditor({ editorDir, repoDir, port = 0, finishRunsAfter = null, settings = {} }) {
+export async function startEditor({ siteDir, repoDir, port = 0, finishRunsAfter = null, settings = {} }) {
   const github = await standInGitHub(repoDir);
+  const served = assetSettings();
+  const files = assets(path.resolve(siteDir), served);
   const env = {
     ...github.env,
     GITHUB_CLIENT_ID: 'stand-in',
     GITHUB_CLIENT_SECRET: 'stand-in',
     SESSION_KEY,
-    SITE_URL,
-    ASSETS: assets(path.resolve(editorDir)),
+    ASSETS: files,
     ...settings,
   };
   const deps = {};
@@ -143,7 +165,9 @@ export async function startEditor({ editorDir, repoDir, port = 0, finishRunsAfte
         headers,
         body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks),
       });
-      const response = await handle(request, env, deps);
+      const response = goesToWorker(new URL(url).pathname, served.workerFirst)
+        ? await handle(request, env, deps)
+        : await files.fetch(request);
       const out = {};
       response.headers.forEach((value, name) => {
         if (name !== 'set-cookie') out[name] = value;

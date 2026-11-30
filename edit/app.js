@@ -3,10 +3,10 @@
 // (edit/panels.js). Every change shows at once, is saved to the Draft a moment later (edit/draft.js), and reaches the
 // site when Publish is pressed. /edit/people/ edits the page /people/.
 
-import * as styles from 'editor:styles';
+import { styles } from 'editor:site';
 import { ContentError, readContent } from '../lib/content.js';
 import { ERROR } from '../lib/editor-errors.js';
-import { SITE_URL } from '../lib/render/layout.js';
+import { NAV } from '../lib/render/layout.js';
 import { renderSite } from '../lib/render/site.js';
 import { createAssets, picturesOf } from './assets.js';
 import { isApiError } from './api.js';
@@ -16,7 +16,8 @@ import { addAlumnus, addMember, addProject, addTheme, flushFields, pageOfKey, pa
 import { ago, confirm, h, toast } from './ui.js';
 
 const EDIT = '/edit';
-const PAGES = ['/', '/research/', '/people/', '/publications/', '/contact/'];
+/** The pages the Editor edits: the site's, as its navigation lists them. */
+const PAGES = NAV.map((page) => page.href);
 const frame = document.getElementById('page');
 const panel = document.getElementById('panel');
 const bar = document.getElementById('bar');
@@ -327,15 +328,15 @@ function showBar() {
     h(
       'nav',
       { class: 'bar__pages', 'aria-label': 'Pages' },
-      PAGES.map((page) =>
+      NAV.map(({ href, label }) =>
         h(
           'a',
           {
-            href: editorOf(page),
-            'aria-current': page === route ? 'page' : null,
-            onclick: (e) => (e.preventDefault(), navigate(page)),
+            href: editorOf(href),
+            'aria-current': href === route ? 'page' : null,
+            onclick: (e) => (e.preventDefault(), navigate(href)),
           },
-          page === '/' ? 'Home' : page.slice(1, -1).replace(/^./, (c) => c.toUpperCase()),
+          label,
         ),
       ),
     ),
@@ -351,11 +352,7 @@ function showBar() {
       'div',
       { class: 'bar__actions' },
       h('button', { type: 'button', class: 'button button--quiet', onclick: () => openPanel('site') }, 'Settings'),
-      h(
-        'a',
-        { class: 'button button--quiet', href: new URL(route, SITE_URL).href, target: '_blank', rel: 'noopener' },
-        'View site',
-      ),
+      h('a', { class: 'button button--quiet', href: route, target: '_blank', rel: 'noopener' }, 'View site'),
       status.canUndo && h('button', { type: 'button', class: 'button', onclick: undo }, 'Undo publish'),
       status.canDiscard && h('button', { type: 'button', class: 'button button--quiet', onclick: discard }, 'Discard'),
       h(
