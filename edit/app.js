@@ -3,7 +3,7 @@
 // (edit/panels.js). Every change shows at once, is saved to the Draft a moment later (edit/draft.js), and reaches the
 // site when Publish is pressed. /edit/people/ edits the page /people/.
 
-import { styles } from 'editor:site';
+import { inpage, styles } from 'editor:site';
 import { ContentError, readContent } from '../lib/content.js';
 import { ERROR } from '../lib/editor-errors.js';
 import { NAV } from '../lib/render/layout.js';
@@ -113,7 +113,7 @@ async function draw() {
 }
 
 /** The Editor's own marks on a page: where each piece of content can be clicked, and where to add more. */
-const INPAGE = `<link rel="stylesheet" href="${EDIT}/inpage.css">`;
+const INPAGE = `<style>${inpage}</style>`;
 
 /** Puts a page's HTML into the frame, keeping where it was scrolled to when it is the same page, and marks it. */
 function show(html) {
