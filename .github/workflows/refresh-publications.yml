@@ -1,4 +1,4 @@
-# Refreshes src/data/publications.json from PubMed once a month
+# Refreshes data/publications.json from PubMed once a month
 # and commits it if anything changed. "Deploy site" then republishes.
 name: Refresh publications
 
@@ -20,18 +20,18 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test
+      - run: npm run test:site
       - run: npm run publications
       # Make sure the new list still builds before committing it.
       - run: npm run build
       - name: Commit if changed
         run: |
-          if git diff --quiet -- src/data/publications.json; then
+          if git diff --quiet -- data/publications.json; then
             echo "No new publications."
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add src/data/publications.json
+          git add data/publications.json
           git commit -m 'Refresh publications from PubMed'
           git push

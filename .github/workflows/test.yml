@@ -1,0 +1,25 @@
+# Runs every test, the Editor's in a real browser included, on every push (but the Draft's) and pull request.
+# (Deploy site runs only the site's own tests, so a Publish from the Editor goes live without waiting on these.)
+name: Test
+
+on:
+  push:
+    # every save in the Editor is a commit to the Draft's branch: content only, checked by the Editor itself
+    branches-ignore: [draft]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run format:check

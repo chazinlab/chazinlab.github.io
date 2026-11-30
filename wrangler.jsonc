@@ -1,0 +1,21 @@
+// The Editor's Worker on Cloudflare (worker/index.js; docs/adr/0002). The site itself is on GitHub Pages; this serves
+// only the Editor, at its own address. Deployed by .github/workflows/deploy-editor.yml, which also hands it its
+// secrets (GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, SESSION_KEY) from the repository's EDITOR_… secrets.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "chazin-lab-editor",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist-editor",
+    "binding": "ASSETS",
+    // every request comes to the Worker first: it decides what needs a sign-in
+    "run_worker_first": true,
+  },
+  "vars": {
+    "GITHUB_REPO": "chazinlab/chazinlab.github.io",
+    "GITHUB_BRANCH": "main",
+    "SITE_URL": "https://chazinlab.github.io",
+  },
+  "observability": { "enabled": true },
+}

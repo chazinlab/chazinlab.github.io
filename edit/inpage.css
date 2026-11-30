@@ -1,0 +1,116 @@
+/* The Editor's marks on the site's own page, in the frame: what can be clicked to change it, what is being changed,
+   and where more can be added. Nothing here changes how the page itself is laid out. */
+
+.ed-page [data-edit] {
+  cursor: pointer;
+  border-radius: 3px;
+  outline: 2px dashed transparent;
+  outline-offset: 6px;
+  transition: outline-color 0.12s;
+}
+
+.ed-page [data-edit]:hover,
+.ed-page [data-edit]:focus-visible {
+  outline-color: rgb(70 105 143 / 0.55);
+}
+
+/* A block as wide as the page (the contact details, the footer): its mark is drawn just inside its side margins,
+   so none of it falls outside the page, and just outside its top and bottom, clear of its text. */
+.ed-page .container[data-edit] {
+  position: relative;
+  outline: none;
+}
+
+.ed-page .container[data-edit]::after {
+  content: '';
+  position: absolute;
+  inset: -6px calc(var(--space-3) - 8px);
+  border: 2px dashed transparent;
+  border-radius: 3px;
+  pointer-events: none;
+  transition: border-color 0.12s;
+}
+
+.ed-page .container[data-edit]:hover::after,
+.ed-page .container[data-edit]:focus-visible::after {
+  border-color: rgb(70 105 143 / 0.55);
+}
+
+.ed-page .container[data-edit].ed-selected {
+  outline: none;
+}
+
+.ed-page .container[data-edit].ed-selected::after {
+  border: 2px solid #46698f;
+}
+
+/* The lab's name and department sit close together: their marks keep closer, so they don't overlap. */
+.ed-page .hero [data-edit='site'] {
+  outline-offset: 2px;
+}
+
+.ed-page [data-edit].ed-selected {
+  outline: 2px solid #46698f;
+}
+
+/* Links in content that is clicked to change it don't look like they lead anywhere while editing. */
+.ed-page .theme-card[data-edit]:hover {
+  border-color: var(--rule);
+}
+
+.ed-add {
+  display: block;
+  margin-top: var(--space-3);
+  padding: 0.85rem 1.25rem;
+  border: 1.5px dashed #9fb3c8;
+  border-radius: var(--radius);
+  background: #ffffff;
+  color: #46698f;
+  font:
+    600 0.9rem/1.3 var(--font-sans),
+    sans-serif;
+  cursor: pointer;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s;
+}
+
+.ed-add:hover {
+  border-color: #46698f;
+  background: #f3f6f9;
+}
+
+/* In the grid of members: the size of a member's photo. */
+.ed-add--card {
+  width: 10rem;
+  aspect-ratio: 4 / 5;
+  margin: 0;
+}
+
+.ed-add--quiet {
+  margin: 0 0 var(--space-2);
+  padding: 0.45rem 0.85rem;
+  border-style: solid;
+  border-color: var(--rule);
+  font-size: 0.85rem;
+}
+
+.ed-tail {
+  padding-bottom: var(--space-4);
+}
+
+.ed-note {
+  max-width: var(--measure);
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid #46698f;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: #f3f6f9;
+  color: var(--heading);
+  font-size: 0.95rem;
+}
+
+.is-held [data-edit],
+html[inert] [data-edit] {
+  cursor: default;
+}

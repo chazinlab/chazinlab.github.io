@@ -1,0 +1,49 @@
+/* The home page. */
+.hero h1 {
+  font-size: clamp(2.5rem, 7vw, 4rem);
+  margin-bottom: var(--space-2);
+}
+
+.mission {
+  margin-bottom: var(--space-4);
+}
+
+.mission p {
+  font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+  line-height: 1.55;
+}
+
+/* Flows to any number of themes: two or three side by side on wide screens, stacked on phones. */
+.themes {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+
+.theme-card {
+  display: block;
+  padding: var(--space-4) var(--space-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+
+.theme-card:hover {
+  border-color: var(--link);
+  color: var(--text);
+}
+
+.theme-card .more {
+  color: var(--link);
+  font-weight: 500;
+}
+
+.pub-list {
+  list-style: none;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}

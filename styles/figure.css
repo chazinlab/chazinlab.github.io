@@ -1,0 +1,27 @@
+/* A figure with its caption, or a grey placeholder box until an image is added (figure() in lib/render/components.js). */
+figure {
+  margin: 0;
+}
+
+figure img,
+figure .placeholder {
+  width: 100%;
+  border-radius: var(--radius);
+}
+
+figure .placeholder {
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  background: var(--placeholder-bg);
+  color: var(--muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+figcaption {
+  margin-top: var(--space-1);
+  font-size: 0.875rem;
+  color: var(--muted);
+}

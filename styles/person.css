@@ -1,0 +1,34 @@
+/* A current member's card on the People page (personCard() in lib/render/components.js). */
+.person {
+  font-size: 0.95rem;
+}
+
+/* A portrait frame with lightly rounded corners, so the whole face and shoulders show.
+   A photo taller than the frame loses its bottom edge; a wider one loses a little from each side. */
+.person .photo {
+  width: 10rem;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius);
+  object-fit: cover;
+  object-position: top;
+  margin-bottom: var(--space-2);
+}
+
+.person .initials {
+  display: grid;
+  place-items: center;
+  background: var(--placeholder-bg);
+  color: var(--muted);
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+.person h3 {
+  margin-bottom: 0.15rem;
+}
+
+.person .role {
+  color: var(--muted);
+  margin-bottom: var(--space-1);
+}

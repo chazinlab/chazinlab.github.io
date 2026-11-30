@@ -1,0 +1,124 @@
+/* The frame of every page: header, navigation and footer (lib/render/layout.js). */
+
+/* Black bar with white text: the header re-points the site's colour tokens for itself. */
+.site-header {
+  --text: #ffffff;
+  --heading: #ffffff;
+  --link: #cfae70;
+  background: #000000;
+}
+
+.header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  padding-block: var(--space-2);
+}
+
+.wordmark {
+  display: inline-flex;
+}
+
+/* Tall enough for the NMR peaks above the lettering to read as contour rings. */
+.wordmark-lab {
+  height: 6.25rem;
+  width: auto;
+}
+
+.site-header nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-header nav a {
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  padding-block: 0.25rem;
+  border-bottom: 2px solid transparent;
+}
+
+.site-header nav a:hover {
+  color: var(--heading);
+  border-bottom-color: rgb(255 255 255 / 0.5);
+}
+
+.site-header nav a[aria-current='page'] {
+  color: var(--heading);
+  border-bottom-color: var(--link);
+}
+
+/* Phones: a smaller logo, and the five links spread across one line instead of wrapping. */
+@media (max-width: 30rem) {
+  .wordmark-lab {
+    height: 4.5rem;
+  }
+
+  .site-header nav {
+    width: 100%;
+  }
+
+  .site-header nav ul {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .site-header nav a {
+    display: block;
+    font-size: 0.8125rem;
+    padding-block: var(--space-1) 0.25rem;
+  }
+}
+
+/* Very narrow phones: a touch smaller so the labels do not touch. */
+@media (max-width: 21rem) {
+  .site-header nav a {
+    font-size: 0.75rem;
+  }
+}
+
+.site-footer {
+  border-top: 1px solid var(--rule);
+  margin-top: var(--space-5);
+  padding-block: var(--space-4);
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.footer-id {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.footer-logo {
+  height: 2.5rem;
+  width: auto;
+}
+
+.footer-name {
+  color: var(--heading);
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+
+.site-footer address {
+  font-style: normal;
+  display: flex;
+  flex-direction: column;
+}

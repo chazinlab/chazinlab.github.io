@@ -1,0 +1,42 @@
+/* The Publications page. */
+.search {
+  margin-block: var(--space-4);
+}
+
+.search input {
+  width: 100%;
+  max-width: 36rem;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  color: var(--heading);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.search input:focus {
+  outline: 2px solid var(--link);
+  outline-offset: 1px;
+}
+
+#pub-status {
+  margin-top: var(--space-1);
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.year-group {
+  margin-top: var(--space-4);
+}
+
+.year-group h2 {
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--rule);
+}
+
+.year-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}

@@ -1,6 +1,5 @@
 {
   "singleQuote": true,
   "printWidth": 125,
-  "plugins": ["prettier-plugin-astro"],
-  "overrides": [{ "files": "*.astro", "options": { "parser": "astro" } }]
+  "embeddedLanguageFormatting": "off"
 }

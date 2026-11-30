@@ -1,7 +1,8 @@
 # build output
 dist/
-# generated types
-.astro/
+dist-editor/
+# resized pictures kept between builds (scripts/build/images.js)
+.cache/
 
 # dependencies
 node_modules/

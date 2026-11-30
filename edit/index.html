@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="robots" content="noindex" />
+    <title>Editing the Chazin Lab website</title>
+    <link rel="icon" href="/edit/public/favicon.png" type="image/png" />
+    <link rel="preload" href="/edit/assets/fonts/montserrat-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/edit/assets/fonts/montserrat-600.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/edit/edit.css" />
+    <script type="module" src="/edit/app.js"></script>
+  </head>
+  <body>
+    <div class="editor">
+      <iframe class="editor__page" id="page" title="The page you are editing"></iframe>
+      <aside class="panel" id="panel" aria-labelledby="panel-title" hidden></aside>
+      <footer class="bar" id="bar" aria-label="Publishing">
+        <span class="bar__status">Opening the Editor…</span>
+      </footer>
+    </div>
+  </body>
+</html>
