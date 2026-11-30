@@ -154,8 +154,12 @@ test('a photo picked from a camera is made smaller and upright before it goes in
   await frame().locator('[data-edit="member:anthony-ornelas"]').click();
   // the photo already there is shown from /api/media too, so wait for a different one, not just any
   const before = await page.locator('.panel .picture img').getAttribute('src');
-  // a 6000 × 4000 photo straight from a camera
-  await page.locator('.panel input[type=file]').setInputFiles(join(root, 'content/people/current/photos/zoey-hao.jpg'));
+  // a 6000 × 4000 photo straight from a camera, made here, as no picture the site keeps is that large
+  const camera = join(scratch, 'camera.jpg');
+  await sharp({ create: { width: 6000, height: 4000, channels: 3, background: '#7a8c99' } })
+    .jpeg()
+    .toFile(camera);
+  await page.locator('.panel input[type=file]').setInputFiles(camera);
   await page.waitForFunction((old) => {
     const src = document.querySelector('.panel .picture img')?.getAttribute('src');
     return src?.startsWith('/api/media') && src !== old;
