@@ -76,6 +76,41 @@ test('the Editor draws each page of the site from the Draft, with nothing missin
   assert.equal(await bar(), 'Everything is live.');
 });
 
+test("each page is reached from the bar and from the page's own menu, and Back returns to the one before", async () => {
+  const PAGES = [
+    ['/research/', 'Research'],
+    ['/people/', 'People'],
+    ['/publications/', 'Publications'],
+    ['/contact/', 'Contact'],
+    ['/', 'Chazin Lab'],
+  ];
+  const heading = async () => (await frame().locator('main h1').first().textContent()).trim();
+  const landedOn = async (path, title) => {
+    await page.waitForURL(`${editor.url}/edit${path}`);
+    await frame().locator('main h1').first().waitFor();
+    assert.equal(await heading(), title, path);
+  };
+
+  await open('/');
+  for (const [path, title] of PAGES) {
+    await page.locator(`#bar .bar__pages a[href="/edit${path}"]`).click();
+    await landedOn(path, title);
+    assert.equal(await page.locator('#bar .bar__pages [aria-current="page"]').getAttribute('href'), `/edit${path}`);
+  }
+
+  await open('/');
+  for (const [path, title] of PAGES.slice(0, -1)) {
+    await frame().getByRole('navigation', { name: 'Main' }).getByRole('link', { name: title, exact: true }).click();
+    await landedOn(path, title);
+  }
+
+  await page.goBack();
+  await landedOn('/publications/', 'Publications');
+  await page.goForward();
+  await landedOn('/contact/', 'Contact');
+  assert.deepEqual(page.errors, []);
+});
+
 test("changing a member's name and bio shows on the page at once and is kept in the Draft", async () => {
   await open('/people/');
   await frame().locator('[data-edit="member:joshua-huang"]').click();

@@ -22,11 +22,10 @@ const panel = document.getElementById('panel');
 const bar = document.getElementById('bar');
 const assets = createAssets();
 
+/** A site address as its page is named: `/people` is the page `/people/`. */
+const sitePage = (pathname) => (pathname.endsWith('/') || pathname.includes('.') ? pathname : `${pathname}/`);
 /** The address of the site's page an Editor address edits, and back. */
-const pageOf = (pathname) => {
-  const page = pathname.slice(EDIT.length) || '/';
-  return page.endsWith('/') || page.includes('.') ? page : `${page}/`;
-};
+const pageOf = (editorPath) => sitePage(editorPath.slice(EDIT.length) || '/');
 const editorOf = (page) => `${EDIT}${page}`;
 
 let route = pageOf(location.pathname);
@@ -203,7 +202,7 @@ function decorate(doc) {
 /** Shows the page at a site address in the Editor. */
 function navigate(page, { replace = false } = {}) {
   const url = new URL(page, location.origin);
-  route = pageOf(url.pathname);
+  route = sitePage(url.pathname);
   if (!PAGES.includes(route)) route = '/';
   history[replace ? 'replaceState' : 'pushState'](null, '', editorOf(route) + url.hash);
   draw();
