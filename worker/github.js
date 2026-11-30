@@ -24,10 +24,14 @@ export class GitHubError extends Error {
   }
 }
 
-/** Whether GitHub's answer is a rate limit: its headers say so (docs.github.com, "Rate limits for the REST API"). */
+/**
+ * Whether GitHub's answer is a rate limit (docs.github.com, "Rate limits for the REST API"): always for 429; for 403,
+ * when its headers say so, as 403 is also how GitHub refuses who asked.
+ */
 const isRateLimit = (response) =>
-  (response.status === 403 || response.status === 429) &&
-  (response.headers.get('x-ratelimit-remaining') === '0' || response.headers.has('retry-after'));
+  response.status === 429 ||
+  (response.status === 403 &&
+    (response.headers.get('x-ratelimit-remaining') === '0' || response.headers.has('retry-after')));
 
 /** GitHub's sign-in page for the app, coming back to `redirect` with `state`. */
 export function signInAddress(clientId, redirect, state) {
@@ -47,11 +51,20 @@ export async function tokens(env, grant, { fetch, now }) {
     headers: { accept: 'application/json', 'content-type': 'application/json', 'user-agent': 'chazin-lab-editor' },
     body: JSON.stringify({ client_id: env.GITHUB_CLIENT_ID, client_secret: env.GITHUB_CLIENT_SECRET, ...grant }),
   });
+  if (!response.ok) {
+    // kept in the Worker's log: whether it was GitHub limiting sign-ins, and for how long, or something in between
+    const said = ['retry-after', 'x-ratelimit-remaining', 'cf-mitigated']
+      .filter((name) => response.headers.has(name))
+      .map((name) => `${name}: ${response.headers.get(name)}`);
+    console.error(`GitHub's sign-in answered ${response.status}${said.length ? ` (${said.join(', ')})` : ''}.`);
+  }
   const answer = response.ok ? await response.json() : {};
   if (!answer.access_token)
     throw new GitHubError(
       `GitHub did not sign you in (${answer.error_description || answer.error || response.status}).`,
       401,
+      null,
+      { limited: isRateLimit(response) },
     );
   const until = (seconds) => (seconds ? now() + seconds * 1000 : null);
   return {

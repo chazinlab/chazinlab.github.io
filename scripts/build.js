@@ -5,9 +5,10 @@
  *
  * The Editor is built from the same stylesheets and published files as the site, so it draws every page exactly as it
  * is built (docs/adr/0001) and asks for its fonts, logos and icons at the site's own addresses:
- *   edit/index.html, edit.css, inpage.css   the Editor's page and its marks on the site's pages
+ *   edit/index.html, edit.css              the Editor's page and its own styles
  *   edit/app.js and its chunks             the Editor's script (edit/app.js), bundled with lib/ and with the site's
- *                                          stylesheets and file addresses (the module `editor:site`)
+ *                                          stylesheets, its own marks on the site's pages (edit/inpage.css) and
+ *                                          the site's file addresses (the module `editor:site`)
  *
  * Run with: npm run build
  */
@@ -158,7 +159,7 @@ export async function build({
 }
 
 /** The Editor's own files in edit/, copied with their addresses of the site's files linked. */
-const EDITOR_FILES = ['index.html', 'edit.css', 'inpage.css'];
+const EDITOR_FILES = ['index.html', 'edit.css'];
 
 /**
  * Builds the Editor into `outDir`/edit/. Its script is bundled with the site's stylesheets as they were just built and
@@ -174,6 +175,8 @@ async function buildEditor({ root, outDir, styles, file, publicFile, published, 
   for (const logo of Object.values(LOGOS)) file(logo);
   const site = [
     `export const styles = ${JSON.stringify(styles)};`,
+    // drawn into each page with it, so a redraw asks the Worker for nothing
+    `export const inpage = ${JSON.stringify(compactCss(readFileSync(join(root, 'edit/inpage.css'), 'utf8')))};`,
     `export const files = ${JSON.stringify(Object.fromEntries(published))};`,
     `export const publicFiles = ${JSON.stringify(Object.fromEntries(publicFiles))};`,
   ].join('\n');

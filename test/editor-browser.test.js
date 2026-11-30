@@ -152,9 +152,14 @@ test("changing a member's name and bio shows on the page at once and is kept in 
 test('a photo picked from a camera is made smaller and upright before it goes into the Draft', async () => {
   await open('/people/');
   await frame().locator('[data-edit="member:anthony-ornelas"]').click();
+  // the photo already there is shown from /api/media too, so wait for a different one, not just any
+  const before = await page.locator('.panel .picture img').getAttribute('src');
   // a 6000 × 4000 photo straight from a camera
   await page.locator('.panel input[type=file]').setInputFiles(join(root, 'content/people/current/photos/zoey-hao.jpg'));
-  await page.waitForFunction(() => document.querySelector('.panel .picture img')?.src.includes('/api/media'));
+  await page.waitForFunction((old) => {
+    const src = document.querySelector('.panel .picture img')?.getAttribute('src');
+    return src?.startsWith('/api/media') && src !== old;
+  }, before);
   await saved();
   const setting = draftFile('content/people/current/anthony-ornelas.md').match(/^photo: (.+)$/m)[1];
   assert.equal(setting, './photos/anthony-ornelas-2.jpg', 'a new name, as anthony-ornelas.jpg is taken');
