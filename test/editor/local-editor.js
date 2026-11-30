@@ -31,11 +31,28 @@ export const SESSION_KEY = 'the key this machine seals sign-ins with';
 /** Where the site is: where signing out leads. */
 const SITE_URL = 'https://chazinlab.github.io';
 
-/** The Editor's built files, answered the way Cloudflare's assets are. */
+/** How the Worker's assets are set to treat HTML addresses (wrangler.jsonc assets.html_handling), as Cloudflare reads it. */
+function htmlHandling() {
+  const text = fs.readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8');
+  // JSON with comments: whole-line comments and trailing commas, which is all wrangler.jsonc has
+  const json = text.replace(/^\s*\/\/.*$/gm, '').replace(/,(\s*[}\]])/g, '$1');
+  return JSON.parse(json).assets?.html_handling ?? 'auto-trailing-slash';
+}
+
+/**
+ * The Editor's built files, answered the way Cloudflare's assets are. Unless html_handling is "none", Cloudflare
+ * answers a folder's index.html with a redirect to the folder (/edit/index.html → /edit/), and the folder with its
+ * index.html; so does this.
+ */
 function assets(dir) {
+  const tidy = htmlHandling() !== 'none';
   return {
     async fetch(request) {
-      const { pathname } = new URL(request.url);
+      const url = new URL(request.url);
+      let { pathname } = url;
+      if (tidy && pathname.endsWith('/index.html'))
+        return new Response(null, { status: 307, headers: { location: pathname.slice(0, -'index.html'.length) } });
+      if (tidy && pathname.endsWith('/')) pathname += 'index.html';
       const file = path.join(dir, decodeURIComponent(pathname));
       if (!file.startsWith(dir) || !fs.existsSync(file) || !fs.statSync(file).isFile())
         return new Response('Not found', { status: 404 });

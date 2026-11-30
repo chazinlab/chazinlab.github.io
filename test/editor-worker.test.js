@@ -138,6 +138,16 @@ test('the Editor changes only content files, and a picture only by removing it',
   await call('POST', '/api/discard', { head: removed.data.head });
 });
 
+test('the Editor’s page is never passed on as a redirect, which would send the browser round for ever', async () => {
+  const tidying = {
+    ...env,
+    ASSETS: { fetch: async () => new Response(null, { status: 307, headers: { location: '/edit/' } }) },
+  };
+  const response = await handle(new Request(`${ORIGIN}/edit/`, { headers: { cookie: member } }), tidying, deps);
+  assert.equal(response.status, 502);
+  assert.equal(response.headers.get('location'), null);
+});
+
 test('a change comes only from the Editor’s own page', async () => {
   const { head } = await draft();
   for (const headers of [{ origin: 'https://elsewhere.example' }, { 'x-editor': '' }]) {

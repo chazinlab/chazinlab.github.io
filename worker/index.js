@@ -249,6 +249,11 @@ export async function handle(request, env, deps = {}) {
     if (!signedIn?.session) return startSignIn(url, env, pathname === '/edit' ? '/edit/' : pathname + url.search);
     // any address under /edit is a page of the site, drawn by the Editor's one page
     const page = await editorFile(request, env, '/edit/index.html');
+    // never passed on as anything but the page: a redirect would send the browser back where it came from, for ever
+    if (page.status !== 200) {
+      console.error(`The Editor's page answered ${page.status} (wrangler.jsonc assets.html_handling must be "none").`);
+      return notice('The Editor could not load', ['Its page is missing from this deploy. Run "Deploy Editor" again.'], 502);
+    }
     for (const set of signedIn.cookies) page.headers.append('set-cookie', set);
     return page;
   }

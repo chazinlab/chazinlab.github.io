@@ -11,6 +11,9 @@
     "binding": "ASSETS",
     // every request comes to the Worker first: it decides what needs a sign-in
     "run_worker_first": true,
+    // and which page an address shows, so a file is served exactly as named: left to tidy addresses, Cloudflare would
+    // answer the Editor's own page (/edit/index.html) with a redirect to /edit/, and the Editor would never load
+    "html_handling": "none",
   },
   "vars": {
     "GITHUB_REPO": "chazinlab/chazinlab.github.io",
