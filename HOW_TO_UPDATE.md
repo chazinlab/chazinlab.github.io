@@ -62,7 +62,7 @@ Jane studies how proteins repair damaged DNA. Outside the lab she plays the cell
    - name: Jane Doe
      now: Postdoctoral Fellow, Stanford University
    ```
-   `now` is where they are today; leave that line out if you don't know yet. The People page sorts alumni by last name automatically.
+   `now` is where they are today; leave that line out if you don't know yet. The People page sorts alumni by last name automatically. Each name may be listed only once.
 2. Delete their file (and photo) from `content/people/current/`.
 
 ### Update where an alumnus is now
@@ -71,7 +71,7 @@ Open `content/people/alumni.yaml`, find their name, and change the `now` line be
 ### Add or edit a research project
 - Projects live in `content/research/`, one file per project.
 - `theme` is the file name of a theme in `content/themes/`, without `.md`, for example `genome-maintenance`.
-- `order` sets the project's position within its theme.
+- `order` sets the project's position within its theme: lower numbers come first, and the numbers don't need to run without gaps.
 - **Figure:** upload the image to `content/research/figures/`, then set `figure: ./figures/your-image.png`. Always write a `caption` that describes the image. See [Image sizes](#image-sizes) before uploading.
 - **Key papers:** list PubMed IDs (the number at the end of a PubMed link), for example `keyPapers: [38500596, 38466836]`. The paper must already be on the Publications page.
 

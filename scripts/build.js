@@ -9,13 +9,11 @@ import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readContent } from '../lib/content.js';
+import { isPictureName, readContent } from '../lib/content.js';
 import { SITE_URL } from '../lib/render/layout.js';
 import { SCRIPTS, STYLES, renderSite } from '../lib/render/site.js';
 import { versionedPublicPath } from '../lib/versioned-asset.js';
 import { OUTPUT, createImages } from './build/images.js';
-
-const PICTURE = /\.(jpe?g|png|webp|avif|gif|tiff?)$/i;
 
 /** Every file under `dir` (a folder of the site), as paths under the site with / between folders. */
 function filesUnder(root, dir) {
@@ -95,7 +93,7 @@ export async function build({ root = fileURLToPath(new URL('..', import.meta.url
   );
 
   const images = createImages(root);
-  await images.load([...filesUnder(root, 'content'), ...filesUnder(root, 'assets')].filter((path) => PICTURE.test(path)));
+  await images.load([...filesUnder(root, 'content'), ...filesUnder(root, 'assets')].filter(isPictureName));
   const assets = { picture: images.picture, file, publicFile: (path) => versionedPublicPath(path, root) };
 
   const pages = renderSite(content, { assets, styles, scripts });

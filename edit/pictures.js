@@ -3,8 +3,6 @@
 // location in it) becomes a JPEG a little larger than the site ever shows, turned upright, with nothing but the
 // picture in it. A PNG stays a PNG, as diagrams with text and sharp lines look best that way.
 
-import { PICTURE_TYPES } from '../lib/content.js';
-
 /** The longest side each kind of picture is kept at: twice the largest the site shows it, so it stays sharp. */
 export const LONGEST_SIDE = { headshot: 1600, figure: 3200 };
 
@@ -29,19 +27,16 @@ async function decode(file) {
 }
 
 /**
- * `file` made ready for the site as `kind` (headshot or figure): { blob, extension, width, height }. A picture already
- * small enough and of a kind the site takes as it is (a JPG, PNG or WebP no larger than LONGEST_SIDE) is kept as it
- * was, so nothing is lost by encoding it again; anything else is drawn smaller and written as a JPEG (a PNG as a PNG).
+ * `file` made ready for the site as `kind` (headshot or figure): { blob, extension, width, height }. Every picture is
+ * drawn again, no larger than LONGEST_SIDE, and written as a JPEG (a PNG as a PNG), even one already small enough:
+ * only drawing it again leaves out what else the file holds, such as where a phone photo was taken, which would
+ * otherwise reach the public repository with it.
  */
 export async function prepare(file, kind) {
   const bitmap = await decode(file);
   const longest = LONGEST_SIDE[kind];
   const scale = Math.min(1, longest / Math.max(bitmap.width, bitmap.height));
   const extension = file.type === 'image/png' ? 'png' : 'jpg';
-  const original = file.name.split('.').pop().toLowerCase();
-  const keepAsIs = scale === 1 && PICTURE_TYPES.includes(original) && !isHeic(file) && file.size < 2 * 1024 * 1024;
-  if (keepAsIs)
-    return { blob: file, extension: original === 'jpeg' ? 'jpg' : original, width: bitmap.width, height: bitmap.height };
   const width = Math.round(bitmap.width * scale);
   const height = Math.round(bitmap.height * scale);
   const canvas = new OffscreenCanvas(width, height);

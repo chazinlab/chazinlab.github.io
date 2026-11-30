@@ -370,7 +370,7 @@ a:focus-visible {
   color: var(--muted);
 }
 
-.papers__buttons {
+.list-buttons {
   display: flex;
   flex: none;
   gap: 0.125rem;
@@ -474,15 +474,6 @@ a:focus-visible {
 .button:disabled {
   opacity: 0.45;
   cursor: default;
-}
-
-.link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--accent);
-  text-decoration: underline;
-  cursor: pointer;
 }
 
 /* ---------- the bar ---------- */

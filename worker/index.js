@@ -19,6 +19,8 @@ import { GitHubError, createGitHub, signInAddress, tokens, whoCanPush } from './
 import { cookie, open, randomState, readCookie, seal } from './session.js';
 import { createEditor, EditorError } from './editor.js';
 import { createRepo } from './repo.js';
+import { PICTURE_TYPES } from '../lib/content.js';
+import { ERROR } from '../lib/editor-errors.js';
 
 const SESSION = 'editor_session';
 const STATE = 'editor_state';
@@ -216,7 +218,8 @@ export async function handle(request, env, deps = {}) {
     !env.GITHUB_BRANCH ||
     !env.SITE_URL
   ) {
-    if (pathname.startsWith('/api/')) return json({ error: 'not-set-up', message: 'The Editor is not set up yet.' }, 503);
+    if (pathname.startsWith('/api/'))
+      return json({ error: ERROR.NOT_SET_UP, message: 'The Editor is not set up yet.' }, 503);
     return notice(
       'The Editor is not set up yet',
       ['Its GitHub sign-in still needs setting up. The steps are in the README, under "The Editor".'],
@@ -253,12 +256,15 @@ export async function handle(request, env, deps = {}) {
   if (pathname.startsWith('/api/')) {
     if (!signedIn)
       return json(
-        { error: 'signed-out', message: 'You were signed out. Reload the page to sign in again; your changes are kept.' },
+        {
+          error: ERROR.SIGNED_OUT,
+          message: 'You were signed out. Reload the page to sign in again; your changes are kept.',
+        },
         401,
       );
     // the Editor asks again a moment later (edit/draft.js), and says they were signed out if it is turned down again
     if (signedIn.renewing)
-      return json({ error: 'renewing', message: 'Your sign-in is being renewed. Try again in a moment.' }, 401);
+      return json({ error: ERROR.RENEWING, message: 'Your sign-in is being renewed. Try again in a moment.' }, 401);
     const { session, cookies } = signedIn;
     // a change comes only from the Editor's own page: a browser always says where a change comes from, the session
     // cookie is not sent with another site's request either (SameSite=Lax), and only a page of this origin may send
@@ -267,7 +273,7 @@ export async function handle(request, env, deps = {}) {
       request.method !== 'GET' &&
       (request.headers.get('origin') !== url.origin || request.headers.get(EDITOR_HEADER) !== '1')
     )
-      return json({ error: 'elsewhere', message: 'Changes come only from the Editor.' }, 403, cookies);
+      return json({ error: ERROR.ELSEWHERE, message: 'Changes come only from the Editor.' }, 403, cookies);
     const repo = createRepo(createGitHub(env, session.access, deps));
     const editing = createEditor(repo, {
       main: env.GITHUB_BRANCH,
@@ -287,7 +293,7 @@ export async function handle(request, env, deps = {}) {
         console.error(error);
         return json(
           {
-            error: 'slow-down',
+            error: ERROR.SLOW_DOWN,
             message: 'GitHub asked the Editor to wait a little. Your changes are safe; try again in a minute.',
           },
           503,
@@ -297,7 +303,7 @@ export async function handle(request, env, deps = {}) {
       if (error instanceof GitHubError && [401, 403].includes(error.status))
         return json(
           {
-            error: 'signed-out',
+            error: ERROR.SIGNED_OUT,
             message: 'GitHub no longer lets you change the site. Reload the page to sign in again; your changes are kept.',
           },
           401,
@@ -305,14 +311,14 @@ export async function handle(request, env, deps = {}) {
         );
       console.error(error);
       return json(
-        { error: 'failed', message: 'Something went wrong. Your changes are safe; try again in a moment.' },
+        { error: ERROR.FAILED, message: 'Something went wrong. Your changes are safe; try again in a moment.' },
         502,
         cookies,
       );
     }
   }
 
-  return json({ error: 'missing', message: 'No such thing.' }, 404);
+  return json({ error: ERROR.MISSING, message: 'No such thing.' }, 404);
 }
 
 /** One of the Editor's own files, with the headers the Editor's pages need. */
@@ -329,8 +335,6 @@ async function editorFile(request, env, pathname) {
   return file;
 }
 
-const PICTURE_CONTENT_TYPES = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
-
 async function api(request, url, editing, editor) {
   const route = `${request.method} ${url.pathname}`;
   // what the Editor's page sends as JSON; anything else is an empty body, which each request refuses as it needs
@@ -339,17 +343,21 @@ async function api(request, url, editing, editor) {
     try {
       return (await request.json()) ?? {};
     } catch {
-      throw new EditorError(400, 'body', 'The Editor was sent something it could not read. Reload the page and try again.');
+      throw new EditorError(
+        400,
+        ERROR.BODY,
+        'The Editor was sent something it could not read. Reload the page and try again.',
+      );
     }
   };
   switch (route) {
     case 'GET /api/draft':
       return json({ ...(await editing.state()), editor });
     case 'PUT /api/draft':
-      return json(await editing.save(editor, await body()));
+      return json(await editing.save(await body()));
     case 'POST /api/upload':
       return json(
-        await editing.upload(editor, {
+        await editing.upload({
           base64: request.body,
           length: Number(request.headers.get('content-length') ?? 0),
           path: url.searchParams.get('path'),
@@ -357,20 +365,21 @@ async function api(request, url, editing, editor) {
       );
     case 'GET /api/media': {
       const file = await editing.media(url.searchParams.get('sha') ?? '');
-      const type = PICTURE_CONTENT_TYPES[(url.searchParams.get('type') ?? '').toLowerCase()] ?? 'application/octet-stream';
+      const extension = (url.searchParams.get('type') ?? '').toLowerCase();
+      const type = Object.hasOwn(PICTURE_TYPES, extension) ? PICTURE_TYPES[extension] : 'application/octet-stream';
       // a blob never changes: the same sha is the same picture for good
       return answer(file.body, { type, headers: { 'cache-control': 'private, max-age=31536000, immutable' } });
     }
     case 'POST /api/publish':
-      return json(await editing.publish(editor, await body()));
+      return json(await editing.publish(await body()));
     case 'POST /api/discard':
-      return json(await editing.discard(editor, await body()));
+      return json(await editing.discard(await body()));
     case 'POST /api/undo':
-      return json(await editing.undo(editor, await body()));
+      return json(await editing.undo(await body()));
     case 'GET /api/status':
       return json(await editing.status());
     default:
-      return json({ error: 'missing', message: 'No such thing.' }, 404);
+      return json({ error: ERROR.MISSING, message: 'No such thing.' }, 404);
   }
 }
 

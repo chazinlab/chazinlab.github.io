@@ -14,7 +14,8 @@
 // therefore holds the Draft's saves as the second parents of its publishes; its own story is its first parents.
 
 import { DRAFT, NotBase64 } from './repo.js';
-import { PICTURE_TYPES, isEditableText, isPicturePath } from '../lib/content.js';
+import { ERROR } from '../lib/editor-errors.js';
+import { PICTURE_TYPES, isEditableText, isPictureFile, isPicturePath } from '../lib/content.js';
 
 /** Something the Editor cannot do now: an HTTP status, a code the browser reads, and words for the person editing. */
 export class EditorError extends Error {
@@ -29,7 +30,7 @@ export class EditorError extends Error {
 /** Refuses a request the Editor's page would never send: 400. */
 function expect(ok, what) {
   if (!ok)
-    throw new EditorError(400, 'body', `The Editor was sent ${what} it does not take. Reload the page and try again.`);
+    throw new EditorError(400, ERROR.BODY, `The Editor was sent ${what} it does not take. Reload the page and try again.`);
 }
 const isPlainObject = (value) =>
   value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
@@ -75,14 +76,17 @@ export function createEditor(repo, { main: MAIN = 'main', deployed, grace = GRAC
   }
 
   /**
-   * Whether the site is live with `main` as it is: { publishing, failed }. Live once the newest deployment is of
-   * `main`'s newest commit and went through; `failed` as soon as that deployment failed, or when none went through
-   * within `grace` of the commit (the workflow failed before deploying). Until then, `publishing` ({ started, until }).
+   * Whether a Publish (or Undo publish) is live: { publishing, failed }. Only one the Editor made counts: `main`'s newest
+   * commit when the Editor made it, live once the newest deployment is of it and went through; `failed` as soon as
+   * that deployment failed, or when none went through within `grace` of the commit (the workflow failed before
+   * deploying). Until then, `publishing` ({ started, until }). A push to `main` from anywhere else (a change to the
+   * code, the monthly publication refresh) never holds the Editor still, nor is said to be a publish that failed.
    */
   async function liveness() {
     const [mainHead, live] = await Promise.all([repo.head(MAIN), deployed()]);
     if (live?.commit === mainHead && live.state === 'success') return { publishing: null, failed: null };
     const tip = await repo.commit(mainHead);
+    if (!['publish', 'undo'].includes(action(tip.message))) return { publishing: null, failed: null };
     const made = Date.parse(tip.committer?.date ?? tip.author?.date ?? 0);
     const gaveUp = live?.commit === mainHead && ['failure', 'error', 'inactive'].includes(live.state);
     if (gaveUp || now() - made >= grace) return { publishing: null, failed: { since: new Date(made).toISOString() } };
@@ -95,29 +99,25 @@ export function createEditor(repo, { main: MAIN = 'main', deployed, grace = GRAC
 
   /**
    * The Draft as the browser draws it: { head, files (content/ by path, pictures as { sha }), changed (paths that
-   * differ from `main`), publishing, failed, lastPublish }. Reading it changes nothing.
+   * differ from `main`), site (the texts on `main` of the changed files, so something removed can still be named),
+   * publishing, failed, lastPublish }. Reading it changes nothing.
    */
   async function state() {
     const [draft, { publishing: busy, failed }, last] = await Promise.all([where(), liveness(), lastPublish()]);
-    return {
-      head: draft.head,
-      files: await repo.contentFiles(draft.head),
-      changed: draft.changed.map((f) => f.path),
-      publishing: busy,
-      failed,
-      lastPublish: last,
-    };
+    const changed = draft.changed.map((f) => f.path);
+    const [files, site] = await Promise.all([repo.contentFiles(draft.head), repo.texts(draft.main, changed)]);
+    return { head: draft.head, files, changed, site, publishing: busy, failed, lastPublish: last };
   }
 
   async function notWhilePublishing() {
     const busy = await publishing();
     if (busy)
-      throw new EditorError(423, 'publishing', 'Your last changes are still going live. Edit again in a moment.', {
+      throw new EditorError(423, ERROR.PUBLISHING, 'Your last changes are still going live. Edit again in a moment.', {
         publishing: busy,
       });
   }
 
-  const moved = (head) => new EditorError(409, 'moved', 'Someone else saved changes first.', { head });
+  const moved = (head) => new EditorError(409, ERROR.MOVED, 'Someone else saved changes first.', { head });
 
   /** The Draft (where()), when it is still the one the browser last read (`head`); else 409. */
   async function expectHead(head) {
@@ -138,15 +138,15 @@ export function createEditor(repo, { main: MAIN = 'main', deployed, grace = GRAC
 
   /**
    * Saves files into the Draft (`files`: content files' paths to their text, or null to remove one; a picture can only
-   * be removed), on top of `head`, the Draft the browser last read: one commit. Moved since (someone else saved),
+   * be removed, wherever it is under content/ and however it is named), on top of `head`, the Draft the browser last read: one commit. Moved since (someone else saved),
    * nothing is saved, and 409.
    */
-  async function save(editor, { head, files }) {
+  async function save({ head, files }) {
     expect(typeof head === 'string', 'a Draft');
     expect(isPlainObject(files) && Object.values(files).every((text) => typeof text === 'string' || text === null), 'files');
     for (const [path, text] of Object.entries(files)) {
-      const allowed = typeof text === 'string' ? isEditableText(path) : isEditableText(path) || isPicturePath(path);
-      if (!allowed) throw new EditorError(400, 'path', `The Editor does not change ${path}.`);
+      const allowed = isEditableText(path) || (text === null && isPictureFile(path));
+      if (!allowed) throw new EditorError(400, ERROR.PATH, `The Editor does not change ${path}.`);
     }
     const draft = await readyToChange(head);
     if (!Object.keys(files).length) return { head };
@@ -165,16 +165,16 @@ export function createEditor(repo, { main: MAIN = 'main', deployed, grace = GRAC
    * anyone else's save. The picture comes as its base64 text (`base64`, a stream `length` long), which the browser
    * makes, so the Worker passes it on without reading it.
    */
-  async function upload(editor, { base64, length, path }) {
+  async function upload({ base64, length, path }) {
     if (typeof path !== 'string' || !isPicturePath(path)) {
       throw new EditorError(
         415,
         'type',
-        `The Editor keeps pictures as ${PICTURE_TYPES.join(', ')} in the content's picture folders.`,
+        `The Editor keeps pictures as ${Object.keys(PICTURE_TYPES).join(', ')} in the content's picture folders.`,
       );
     }
-    if (!(length > 0) || !base64) throw new EditorError(400, 'empty', 'The picture is empty.');
-    if (length > MAX_UPLOAD) throw new EditorError(413, 'large', 'The picture is too large.');
+    if (!(length > 0) || !base64) throw new EditorError(400, ERROR.EMPTY, 'The picture is empty.');
+    if (length > MAX_UPLOAD) throw new EditorError(413, ERROR.LARGE, 'The picture is too large.');
     await notWhilePublishing();
     let sha;
     try {
@@ -196,12 +196,12 @@ export function createEditor(repo, { main: MAIN = 'main', deployed, grace = GRAC
       );
       if (await repo.move(DRAFT, head)) return { path: at, sha, head, parent: draft.head };
     }
-    throw new EditorError(409, 'busy', 'Too many saves at once. Try again.');
+    throw new EditorError(409, ERROR.BUSY, 'Too many saves at once. Try again.');
   }
 
   /** A picture's bytes, by its blob's sha (as the Draft's files name it). */
   async function media(sha) {
-    if (!/^[0-9a-f]{40}$/.test(sha)) throw new EditorError(400, 'path', 'Not a picture.');
+    if (!/^[0-9a-f]{40}$/.test(sha)) throw new EditorError(400, ERROR.PATH, 'Not a picture.');
     return repo.blobBytes(sha);
   }
 
@@ -212,13 +212,13 @@ export function createEditor(repo, { main: MAIN = 'main', deployed, grace = GRAC
    * forward onto it, and the Draft starts again from what was published; a save made meanwhile stays in the Draft, on
    * top of it.
    */
-  async function publish(editor, { head }) {
+  async function publish({ head }) {
     expect(typeof head === 'string', 'a Draft');
     await readyToChange(head);
     for (let attempt = 0; attempt < 3; attempt++) {
       const main = await repo.head(MAIN);
       const draft = await repo.compare(main, head);
-      if (!draft.files.length) throw new EditorError(400, 'empty', 'There is nothing to publish.');
+      if (!draft.files.length) throw new EditorError(400, ERROR.EMPTY, 'There is nothing to publish.');
       let commit;
       const message = `${summary(
         'Publish',
@@ -228,11 +228,11 @@ export function createEditor(repo, { main: MAIN = 'main', deployed, grace = GRAC
       if (draft.mergeBase === main) {
         commit = await repo.commitTree(parents, head, { message });
       } else {
-        const since = await repo.compare(draft.mergeBase, MAIN);
+        const since = await repo.compare(draft.mergeBase, main);
         const both = new Map(since.files.map((f) => [f.path, f.sha]));
         const clashes = draft.files.filter((f) => both.has(f.path) && both.get(f.path) !== f.sha).map((f) => f.path);
         if (clashes.length)
-          throw new EditorError(409, 'clash', 'Some of what you changed was also changed on the site meanwhile.', {
+          throw new EditorError(409, ERROR.CLASH, 'Some of what you changed was also changed on the site meanwhile.', {
             paths: clashes,
           });
         const changes = Object.fromEntries(draft.files.map((f) => [f.path, f.sha === null ? null : { sha: f.sha }]));
@@ -244,14 +244,14 @@ export function createEditor(repo, { main: MAIN = 'main', deployed, grace = GRAC
         return { commit };
       }
     }
-    throw new EditorError(409, 'busy', 'The site changed while publishing. Try again.');
+    throw new EditorError(409, ERROR.BUSY, 'The site changed while publishing. Try again.');
   }
 
   /**
    * Throws the Draft away: it is the site as it is again. The branch moves forward onto a commit of `main`'s files that
    * comes after both it and `main`, so a save made meanwhile is never thrown away with it: 409 instead.
    */
-  async function discard(editor, { head }) {
+  async function discard({ head }) {
     expect(typeof head === 'string', 'a Draft');
     const draft = await expectHead(head);
     if (draft.head === draft.main) return { head: draft.main };
@@ -285,18 +285,22 @@ export function createEditor(repo, { main: MAIN = 'main', deployed, grace = GRAC
    * Takes the newest publish back: `main` as it was before it, in a new commit (and the site is built again), made on
    * the very commit of `main` it was checked at, so nothing that reached `main` since is taken back with it.
    */
-  async function undo(editor, { sha }) {
+  async function undo({ sha }) {
     expect(typeof sha === 'string', 'a publish');
     await notWhilePublishing();
     const { last, tip } = await newestPublish();
     if (!last?.undoable || last.sha !== sha)
-      throw new EditorError(409, 'too-late', 'That publish can no longer be undone from here.');
+      throw new EditorError(409, ERROR.TOO_LATE, 'That publish can no longer be undone from here.');
     const before = (await repo.commit(sha)).parents[0];
     const commit = await repo.commitTree([tip], before, {
       message: `Undo publish ${sha.slice(0, 7)}\n\n${TRAILER}\nEditor-action: undo`,
     });
     if (await repo.move(MAIN, commit)) return { commit };
-    throw new EditorError(409, 'too-late', 'The site changed meanwhile, so that publish can no longer be undone from here.');
+    throw new EditorError(
+      409,
+      ERROR.TOO_LATE,
+      'The site changed meanwhile, so that publish can no longer be undone from here.',
+    );
   }
 
   /** Whether the site is going live, and the newest publish. */

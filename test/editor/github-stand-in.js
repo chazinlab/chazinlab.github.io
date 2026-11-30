@@ -19,8 +19,15 @@ export const USERS = {
 
 export async function standInGitHub(dir, { owner = 'chazinlab', name = 'chazinlab.github.io', users = USERS } = {}) {
   const git = (args, { input, env } = {}) =>
-    execFileSync('git', args, { cwd: dir, input, env: { ...process.env, ...env }, maxBuffer: 256 * 1024 * 1024 }).toString();
-  const gitBytes = (args) => execFileSync('git', args, { cwd: dir, maxBuffer: 256 * 1024 * 1024 });
+    execFileSync('git', args, {
+      cwd: dir,
+      input,
+      env: { ...process.env, ...env },
+      maxBuffer: 256 * 1024 * 1024,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    }).toString();
+  const gitBytes = (args) =>
+    execFileSync('git', args, { cwd: dir, maxBuffer: 256 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'] });
   const tryGit = (args) => {
     try {
       return git(args).trim();
@@ -106,42 +113,14 @@ export async function standInGitHub(dir, { owner = 'chazinlab', name = 'chazinla
     return contents;
   }
 
-  /**
-   * The entries of a tree at `expression` (rev:path), each { name, type, object }, folders and files' texts included to
-   * `depth` folders down, as GitHub's GraphQL answers.
-   */
-  function treeEntries(expression, depth) {
-    const listing = tryGit(['ls-tree', '-r', '-t', '-z', expression]);
-    if (listing === null) return null;
-    const rows = listing
-      .split('\0')
-      .filter(Boolean)
-      .map((line) => {
-        const [meta, path] = line.split('\t');
-        const [, type, sha] = meta.split(' ');
-        return { path, type, sha };
-      });
-    const contents = blobs(
-      rows.filter((row) => row.type === 'blob' && row.path.split('/').length <= depth).map((row) => row.sha),
-    );
-    const entriesIn = (folder, level) =>
-      rows
-        .filter((row) =>
-          folder
-            ? row.path.startsWith(`${folder}/`) && !row.path.slice(folder.length + 1).includes('/')
-            : !row.path.includes('/'),
-        )
-        .map(({ path, type, sha }) => {
-          const name = path.split('/').pop();
-          let object = null;
-          if (type === 'blob' && level < depth) {
-            const bytes = contents.get(sha);
-            const isBinary = bytes.includes(0);
-            object = { oid: sha, text: isBinary ? null : bytes.toString('utf8'), isBinary };
-          } else if (type === 'tree' && level < depth) object = { entries: entriesIn(path, level + 1) };
-          return { name, type, object };
-        });
-    return entriesIn('', 0);
+  /** A blob as GitHub's GraphQL gives it: { oid, text (null for binary), isBinary, isTruncated }, or null. */
+  function blobObject(rev) {
+    // rev:path takes the rest as the path, so the kind of object is asked on its own
+    const sha = tryGit(['rev-parse', '--verify', '--quiet', rev]);
+    if (!sha || tryGit(['cat-file', '-t', sha]) !== 'blob') return null;
+    const bytes = blobs([sha]).get(sha);
+    const isBinary = bytes.includes(0);
+    return { oid: sha, text: isBinary ? null : bytes.toString('utf8'), isBinary, isTruncated: false };
   }
 
   function moveRef(branch, sha) {
@@ -183,6 +162,23 @@ export async function standInGitHub(dir, { owner = 'chazinlab', name = 'chazinla
       },
     ],
     ['GET', /^\/git\/commits\/([0-9a-f]+)$/, ([sha]) => [200, commitOf(sha)]],
+    [
+      'GET',
+      /^\/git\/trees\/([0-9a-f]+)$/,
+      ([sha], _, query) => {
+        const listing = tryGit(['ls-tree', '-z', ...(query.get('recursive') ? ['-r'] : []), sha]);
+        if (listing === null) return [404, { message: 'Not Found' }];
+        const tree = listing
+          .split('\0')
+          .filter(Boolean)
+          .map((line) => {
+            const [meta, path] = line.split('\t');
+            const [mode, type, entrySha] = meta.split(' ');
+            return { path, mode, type, sha: entrySha };
+          });
+        return [200, { sha, tree, truncated: false }];
+      },
+    ],
     ['POST', /^\/git\/trees$/, (_, body) => [201, { sha: makeTree(body.base_tree, body.tree) }]],
     ['POST', /^\/git\/commits$/, (_, body, __, by) => [201, { sha: makeCommit(body, by) }]],
     [
@@ -296,10 +292,12 @@ export async function standInGitHub(dir, { owner = 'chazinlab', name = 'chazinla
     const by = users[(request.headers.authorization ?? '').replace(/^Bearer /, '')];
     if (!by) return send(401, { message: 'Bad credentials' });
     try {
+      // the Editor's one query: blobs by id or by rev:path, each under its alias (worker/repo.js blobsQuery)
       if (request.method === 'POST' && url.pathname === '/graphql') {
-        const depth = body.query.includes('query EditorContent') ? 5 : 0;
-        const entries = treeEntries(body.variables.expression, depth);
-        return send(200, { data: { repository: { object: entries === null ? null : { entries } } } });
+        const repository = {};
+        for (const [, alias, by, value] of body.query.matchAll(/(\w+): object\((oid|expression): ("(?:[^"\\]|\\.)*")\)/g))
+          repository[alias] = blobObject(JSON.parse(value));
+        return send(200, { data: { repository } });
       }
       const prefix = `/repos/${owner}/${name}`;
       if (!url.pathname.startsWith(prefix)) return send(404, { message: 'Not Found' });

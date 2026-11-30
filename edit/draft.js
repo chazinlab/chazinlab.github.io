@@ -2,83 +2,17 @@
 // (edit/changes.js) applied at once and saved to the Draft a moment later (the Worker, worker/editor.js), one save at a
 // time. When someone else saved first, the newer files are read and the unsaved changes made again on them, so neither
 // loses anything. Pictures go up as they are added. Every so often the Draft is read again, for what someone else did.
-// Where the Draft stands (status()) is worked out here; edit/app.js only shows it. Tested in test/edit-draft.test.js.
-// Adapted from the Editor of an earlier site.
+// Where the Draft stands (status()) is worked out here; edit/app.js only shows it. It asks the Worker through
+// `request` (edit/api.js) and follows the page through `page`, so a test can stand in for both
+// (test/edit-draft.test.js). Adapted from the Editor of an earlier site.
 
+import { ERROR } from '../lib/editor-errors.js';
+import { ApiError, api, isApiError } from './api.js';
 import { isPicture } from './changes.js';
 
 const SAVE_AFTER = 700; // ms of quiet before a change is saved
-
-/** A file's bytes as base64 text. */
-function asBase64(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).slice(String(reader.result).indexOf(',') + 1));
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
-  });
-}
 const LOOK_EVERY = 20_000; // ms between reading the Draft for someone else's changes
-
-/** An error the Worker answered with: { status, code, message, … }. */
-export class ApiError extends Error {
-  constructor(status, data) {
-    super(data?.message ?? `Error ${status}`);
-    this.status = status;
-    this.data = data ?? {};
-  }
-}
-
-// a sign-in renewed by another request at the same moment (worker/index.js): asked again this often, this many times
-const RENEWING_WAIT = 1000;
-const RENEWING_TRIES = 3;
-
-// the most a request may send and still outlive the page (the browser's limit for keepalive is 64 KiB in all)
-const KEEPALIVE_MAX = 48 * 1024;
-
-const SIGNED_OUT = {
-  error: 'signed-out',
-  message: 'You were signed out. Reload the page to sign in again; your changes are kept.',
-};
-
-/**
- * A request to the Worker (worker/index.js); resolves to its answer's JSON. `body` is JSON, or a Blob sent as it is.
- * With `keepalive`, a request small enough goes on even once the page has gone, as a save made just before leaving
- * must.
- */
-export async function api(method, path, body, { keepalive = false, tries = RENEWING_TRIES } = {}) {
-  // says it comes from the Editor's page (worker/index.js)
-  const init = { method, headers: { 'x-editor': '1' } };
-  if (body instanceof Blob) init.body = body;
-  else if (body !== undefined) {
-    init.body = JSON.stringify(body);
-    init.headers['content-type'] = 'application/json';
-    if (keepalive && init.body.length <= KEEPALIVE_MAX) init.keepalive = true;
-  }
-  let response;
-  try {
-    response = await fetch(path, init);
-  } catch {
-    throw new ApiError(0, {
-      error: 'offline',
-      message: 'No connection. Your changes are kept here and saved once you are back online.',
-    });
-  }
-  // the Worker always answers in JSON; anything else is Cloudflare's own page, the site not answering for a moment
-  if (!response.headers.get('content-type')?.includes('application/json'))
-    throw new ApiError(response.status, {
-      error: 'failed',
-      message: 'The site did not answer as it should. Your changes are kept here; try again in a moment.',
-    });
-  const data = await response.json();
-  if (data?.error === 'renewing') {
-    if (tries <= 1) throw new ApiError(401, SIGNED_OUT);
-    await new Promise((resolve) => setTimeout(resolve, RENEWING_WAIT));
-    return api(method, path, body, { keepalive, tries: tries - 1 });
-  }
-  if (!response.ok) throw new ApiError(response.status, data);
-  return data;
-}
+const SAVE_TRIES = 5; // saves turned away because someone else saved first, before saying so
 
 /**
  * The Draft. `onChange(reason)` hears of every change to what it holds: 'files' (draw the page again), 'status'
@@ -93,6 +27,7 @@ export function createDraft({ onChange, request = api, page = globalThis }) {
     files: {}, // as the person editing sees them: saved, and their changes not saved yet
     unsaved: [], // their changes not saved yet, in order, to make again on newer files
     changed: [], // the paths the Draft changes from the site, as the Worker last said
+    site: {}, // the site's texts of those paths, so something removed can still be named
     publishing: null,
     failed: null,
     lastPublish: null,
@@ -108,6 +43,7 @@ export function createDraft({ onChange, request = api, page = globalThis }) {
     state.saved = draft.files;
     state.files = state.unsaved.reduce((files, change) => change(files), draft.files);
     state.changed = draft.changed;
+    state.site = draft.site ?? {};
     state.publishing = draft.publishing;
     state.failed = draft.failed ?? null;
     state.lastPublish = draft.lastPublish;
@@ -135,13 +71,16 @@ export function createDraft({ onChange, request = api, page = globalThis }) {
     state.saving = true;
     onChange('status');
     try {
-      for (let attempt = 0; attempt < 5; attempt++) {
+      for (let attempt = 1; ; attempt++) {
         const sending = state.unsaved.length;
         const files = { ...state.files };
         const changes = difference();
         try {
           const { head } = await request('PUT', '/api/draft', { head: state.head, files: changes }, { keepalive: true });
           state.head = head;
+          // something removed keeps its text here until the Worker gives the site's, so it can still be named
+          for (const [path, value] of Object.entries(changes))
+            if (value === null && typeof state.saved[path] === 'string') state.site[path] ??= state.saved[path];
           state.saved = files;
           // what the Draft now changes from the site, until the Worker next says (a change undone by hand still counts)
           state.changed = [...new Set([...state.changed, ...Object.keys(changes)])];
@@ -149,15 +88,21 @@ export function createDraft({ onChange, request = api, page = globalThis }) {
           state.error = null;
           break;
         } catch (error) {
-          if (!(error instanceof ApiError) || error.data.error !== 'moved') throw error;
+          if (!isApiError(error, ERROR.MOVED)) throw error;
           // someone else saved first: their files, with these changes made again on them
           adopt(await request('GET', '/api/draft'));
           onChange('files');
+          // never left unsaved without a word, which would let a Publish go without these changes
+          if (attempt === SAVE_TRIES)
+            throw new ApiError(409, {
+              error: ERROR.BUSY,
+              message: 'Others are saving at the same moment. Your changes are kept here; make another change to try again.',
+            });
         }
       }
     } catch (error) {
       state.error = error;
-      if (error.data?.error === 'publishing') state.publishing = error.data.publishing;
+      if (isApiError(error, ERROR.PUBLISHING)) state.publishing = error.data.publishing;
     } finally {
       state.saving = false;
       onChange('status');
@@ -184,7 +129,7 @@ export function createDraft({ onChange, request = api, page = globalThis }) {
     try {
       return await action();
     } catch (error) {
-      if (!(error instanceof ApiError) || error.data.error !== 'moved') throw error;
+      if (!isApiError(error, ERROR.MOVED)) throw error;
       adopt(await request('GET', '/api/draft'));
       onChange('files');
       throw new ApiError(409, {
@@ -245,12 +190,7 @@ export function createDraft({ onChange, request = api, page = globalThis }) {
      */
     upload(blob, path) {
       return inTurn(async () => {
-        const base64 = await asBase64(blob);
-        const answer = await request(
-          'POST',
-          `/api/upload?path=${encodeURIComponent(path)}`,
-          new Blob([base64], { type: 'text/plain' }),
-        );
+        const answer = await request('POST', `/api/upload?path=${encodeURIComponent(path)}`, blob);
         // nobody else saved meanwhile: the Draft is the one held here, plus the picture
         if (answer.parent === state.head) state.head = answer.head;
         state.saved = { ...state.saved, [answer.path]: { sha: answer.sha } };
@@ -345,7 +285,7 @@ export function createDraft({ onChange, request = api, page = globalThis }) {
                 ? 'changes'
                 : 'live';
       // offline, a publish still goes: its changes are saved first, once back online
-      const stuck = Boolean(state.error) && state.error.data?.error !== 'offline';
+      const stuck = Boolean(state.error) && !isApiError(state.error, ERROR.OFFLINE);
       return {
         kind,
         changes,

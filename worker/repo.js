@@ -13,16 +13,22 @@ export const DRAFT = 'draft';
 /** A picture sent as something other than base64 text. */
 export class NotBase64 extends Error {}
 
-/** How deep content/ goes: content/people/current/photos/x.jpg is four folders down. */
-const DEPTH = 4;
+/** The folder of the repository the Editor reads and changes. */
+const CONTENT = 'content/';
 
-/** A GraphQL selection of a tree's entries, `depth` folders deep: each file's text (null for a picture) and blob id. */
-const entries = (depth) =>
-  `entries { name type object { ... on Blob { oid text isBinary }${depth > 0 ? ` ... on Tree { ${entries(depth - 1)} }` : ''} } }`;
-
-const CONTENT_QUERY = `query EditorContent($owner: String!, $name: String!, $expression: String!) {
+/**
+ * A GraphQL query for many blobs at once, each picked by `{ oid }` or `{ expression }` (rev:path), as b0, b1, …: its
+ * text (null for a picture) and whether that was cut short. The values are written into the query as JSON strings,
+ * which GraphQL reads the same way; a blob id is hex, and a path is one the Draft or the site already has.
+ */
+const blobsQuery = (picks) => `query EditorBlobs($owner: String!, $name: String!) {
   repository(owner: $owner, name: $name) {
-    object(expression: $expression) { ... on Tree { ${entries(DEPTH)} } }
+${picks
+  .map(
+    (pick, i) =>
+      `    b${i}: object(${pick.oid ? `oid: ${JSON.stringify(pick.oid)}` : `expression: ${JSON.stringify(pick.expression)}`}) { ... on Blob { oid text isBinary isTruncated } }`,
+  )
+  .join('\n')}
   }
 }`;
 
@@ -153,29 +159,53 @@ export function createRepo(github) {
   }
 
   /**
-   * Every file under content/ at a commit, by its path: a text file as its text, a picture as { sha } (its blob, which
-   * media() serves); and the publication list, which is read on its own as it is too large for GraphQL to give whole.
+   * The blobs `picks` names ({ oid } or { expression }), in one GraphQL call: for each, its text, { sha } for a
+   * picture (anything GitHub calls binary), or null when there is no such file. A text GitHub cuts short (a large
+   * one) is read whole on its own, so it is never saved back shorter than it was.
+   */
+  async function blobs(picks) {
+    if (!picks.length) return [];
+    const { repository } = await github.graphql(blobsQuery(picks));
+    return Promise.all(
+      picks.map(async (_, i) => {
+        const blob = repository[`b${i}`];
+        if (!blob?.oid) return null;
+        if (blob.isBinary || (blob.text === null && !blob.isTruncated)) return { sha: blob.oid };
+        return blob.isTruncated ? (await blobBytes(blob.oid)).text() : blob.text;
+      }),
+    );
+  }
+
+  /**
+   * Every file under content/ at a commit, however deep, by its path: a text file as its text, a picture as { sha }
+   * (its blob, which media() serves); and the publication list, which is read on its own as it is large. Files whose
+   * names start with a dot (.DS_Store) are left out, as the build leaves them out.
    */
   async function contentFiles(sha) {
-    const [data, publications] = await Promise.all([
-      github.graphql(CONTENT_QUERY, { expression: `${sha}:content` }),
+    const { tree } = await commit(sha);
+    const [listing, publications] = await Promise.all([
+      github.rest('GET', `/git/trees/${tree}?recursive=1`),
       file(sha, FILES.publications).then((response) => response.text()),
     ]);
-    const files = {};
-    const walk = (list, dir) => {
-      for (const entry of list ?? []) {
-        const path = `${dir}/${entry.name}`;
-        if (entry.type === 'tree') walk(entry.object?.entries, path);
-        else if (entry.type === 'blob' && entry.object) {
-          files[path] =
-            entry.object.isBinary || typeof entry.object.text !== 'string' ? { sha: entry.object.oid } : entry.object.text;
-        }
-      }
-    };
-    walk(data.repository.object?.entries, 'content');
+    // GitHub lists at most 100,000 entries in one answer; anything left out would look removed
+    if (listing.truncated) throw new Error('The repository has too many files for the Editor to read.');
+    const entries = listing.tree.filter(
+      (entry) => entry.type === 'blob' && entry.path.startsWith(CONTENT) && !entry.path.split('/').at(-1).startsWith('.'),
+    );
+    const read = await blobs(entries.map((entry) => ({ oid: entry.sha })));
+    const files = Object.fromEntries(entries.map((entry, i) => [entry.path, read[i]]));
     files[FILES.publications] = publications;
     return files;
   }
+
+  /** The texts of the text files among `paths` at a commit, by path; one not there is left out. */
+  async function texts(sha, paths) {
+    const read = await blobs(paths.map((path) => ({ expression: `${sha}:${path}` })));
+    return Object.fromEntries(paths.flatMap((path, i) => (typeof read[i] === 'string' ? [[path, read[i]]] : [])));
+  }
+
+  /** A blob's bytes, as a Response. */
+  const blobBytes = (sha) => github.raw(`/git/blobs/${sha}`);
 
   /** A file's bytes at a commit, as a Response. */
   const file = (sha, path) => github.raw(`/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${sha}`);
@@ -203,9 +233,6 @@ export function createRepo(github) {
     return { commit: newest.sha, state: status?.state ?? 'pending' };
   }
 
-  /** A blob's bytes, as a Response. */
-  const blobBytes = (sha) => github.raw(`/git/blobs/${sha}`);
-
   return {
     head,
     move,
@@ -216,6 +243,7 @@ export function createRepo(github) {
     blob,
     compare,
     contentFiles,
+    texts,
     file,
     exists,
     blobBytes,

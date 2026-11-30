@@ -11,13 +11,13 @@ const ORIGIN = 'https://editor.example.workers.dev';
 const SITE_URL = 'https://chazinlab.example';
 const KEY = 'a test key';
 
-/** The site's content and publication list, as the repository holds them, with one picture. */
+/** The site's content and publication list, as the repository holds them, with a photo and a figure. */
 function siteFiles() {
   const files = { 'data/publications.json': readFileSync(new URL('../data/publications.json', import.meta.url)) };
   for (const entry of readdirSync(new URL('../content', import.meta.url), { recursive: true, withFileTypes: true })) {
     if (!entry.isFile() || entry.name.startsWith('.')) continue;
     const path = `${entry.parentPath.slice(entry.parentPath.indexOf('content'))}/${entry.name}`;
-    if (/\.(jpe?g|png)$/.test(entry.name) && !path.endsWith('joshua-huang.jpg')) continue;
+    if (/\.(jpe?g|png)$/.test(entry.name) && !/(joshua-huang|NER-figure)\.jpg$/.test(path)) continue;
     files[path] = readFileSync(new URL(`../${path}`, import.meta.url));
   }
   return files;
@@ -123,15 +123,18 @@ test('the Editor changes only content files, and a picture only by removing it',
     ['.github/workflows/deploy.yml', 'x'],
     ['content/people/current/photos/joshua-huang.jpg', 'not a picture'],
     ['content/people/current/../../../package.json', '{}'],
+    ['content/people/current/photos/../../../../public/favicon.png', null],
+    ['public/favicon.png', null],
   ]) {
     const saved = await call('PUT', '/api/draft', { head, files: { [path]: text } });
     assert.deepEqual([saved.status, saved.data.error], [400, 'path'], path);
   }
+  // a picture put there by hand, not named as the Editor names its own, is removed as surely
   const removed = await call('PUT', '/api/draft', {
     head,
-    files: { 'content/people/current/photos/joshua-huang.jpg': null },
+    files: { 'content/people/current/photos/joshua-huang.jpg': null, 'content/research/figures/NER-figure.jpg': null },
   });
-  assert.equal(removed.status, 200);
+  assert.equal(removed.status, 200, JSON.stringify(removed.data));
   await call('POST', '/api/discard', { head: removed.data.head });
 });
 
@@ -289,4 +292,34 @@ test('a Publish whose deploy never starts stops holding the Editor still after a
   assert.equal(status.publishing, null);
   assert.ok(status.failed);
   github.finishRuns();
+});
+
+test('a push to the site that is not a Publish never holds the Editor still, nor is said to have failed', async () => {
+  github.push({ 'README.md': 'Pushed by hand, not yet live.\n' }, { live: false });
+  const status = (await call('GET', '/api/status')).data;
+  assert.deepEqual([status.publishing, status.failed], [null, null]);
+  const { head } = await draft();
+  const saved = await call('PUT', '/api/draft', {
+    head,
+    files: { 'content/pages/home.md': github.read('main', 'content/pages/home.md') + '\nWhile it deploys.\n' },
+  });
+  assert.equal(saved.status, 200, JSON.stringify(saved.data));
+  // a deploy of it that fails is not the Editor's
+  github.finishRuns({ conclusion: 'failure' });
+  assert.equal((await call('GET', '/api/status')).data.failed, null);
+  await call('POST', '/api/discard', { head: saved.data.head });
+});
+
+test('the Draft holds content however deep it is, and the site’s text of what it changes', async () => {
+  const deep = 'content/research/figures/sources/2025/notes/readme.md';
+  github.push({ [deep]: 'Deep.\n' });
+  const { files, head } = await draft();
+  assert.equal(files[deep], 'Deep.\n');
+  const member = 'content/people/current/joshua-huang.md';
+  const removed = await call('PUT', '/api/draft', { head, files: { [member]: null } });
+  assert.equal(removed.status, 200, JSON.stringify(removed.data));
+  const after = await draft();
+  assert.equal(after.files[member], undefined);
+  assert.equal(after.site[member], github.read('main', member));
+  await call('POST', '/api/discard', { head: after.head });
 });

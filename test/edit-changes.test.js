@@ -131,25 +131,32 @@ test('a role in use is not removed; an unused one is', () => {
   );
 });
 
-test('a theme with projects is not removed; removing a project renumbers the rest of its theme', () => {
+test('a theme with projects is not removed; removing a project changes only its own files', () => {
   const files = site();
   assert.equal(change.removeTheme('genome-maintenance')(files), files);
-  const content = read(change.removeProject('genome-maintenance-project-1')(files));
-  assert.deepEqual(
-    content.projects
-      .filter((p) => p.theme === 'genome-maintenance')
-      .map((p) => [p.id, p.order])
-      .sort(),
-    [
-      ['genome-maintenance-project-2', 1],
-      ['genome-maintenance-project-3', 2],
-      ['genome-maintenance-project-4', 3],
-    ],
-  );
-  assert.equal(
-    change.removeProject('genome-maintenance-project-1')(files)['content/research/figures/NER-figure.jpg'],
-    undefined,
-  );
+  const removed = change.removeProject('genome-maintenance-project-1')(files);
+  const changed = Object.keys({ ...files, ...removed }).filter((path) => files[path] !== removed[path]);
+  assert.deepEqual(changed.sort(), [
+    'content/research/figures/NER-figure.jpg',
+    'content/research/genome-maintenance-project-1.md',
+  ]);
+  // the numbers left with a gap still put the theme's projects in order, and one added goes after them all
+  const added = change.addProject('genome-maintenance-new', { theme: 'genome-maintenance', title: 'New' })(removed);
+  const order = (files) =>
+    read(files)
+      .projects.filter((p) => p.theme === 'genome-maintenance')
+      .toSorted((a, b) => a.order - b.order)
+      .map((p) => p.id);
+  assert.deepEqual(order(added), [
+    'genome-maintenance-project-2',
+    'genome-maintenance-project-3',
+    'genome-maintenance-project-4',
+    'genome-maintenance-new',
+  ]);
+  // moving one trades places with its neighbour: two files change
+  const moved = change.moveProject('genome-maintenance-new', -1)(added);
+  assert.deepEqual(order(moved).slice(-2), ['genome-maintenance-new', 'genome-maintenance-project-4']);
+  assert.equal(Object.keys(moved).filter((path) => moved[path] !== added[path]).length, 2);
 });
 
 test('a change to something no longer there changes nothing, so it can be made again on newer files', () => {
@@ -184,6 +191,11 @@ test('alumni can be renamed, given where they are now, or marked in memoriam', (
   );
   assert.equal(alumni.find((a) => a.name === 'Amit Aggarwal').inMemoriam, true);
   assert.ok(alumni.some((a) => a.name === 'Ileana M. Alers'));
+  // a name already listed is never given to a second person, so each stays reachable by name
+  const before = files['content/people/alumni.yaml'];
+  files = change.addAlumnus({ name: 'Mikael Akke', now: 'Elsewhere' })(files);
+  files = change.setAlumnus('Amit Aggarwal', { name: 'Mikael Akke' })(files);
+  assert.equal(files['content/people/alumni.yaml'], before);
 });
 
 test('a picture setting points from the file that names it', () => {
@@ -212,4 +224,16 @@ test('describes what changed in words', () => {
     ),
     ['Joshua Huang', 'the home page', 'alumni'],
   );
+  // something removed is named as the site has it
+  const removed = change.removeProject('genome-maintenance-project-1')(files);
+  assert.deepEqual(change.describeChanges(['content/research/genome-maintenance-project-1.md'], removed, files), [
+    `${change.settingsOf(files, 'content/research/genome-maintenance-project-1.md').title} (removed)`,
+  ]);
+});
+
+test('every picture the content shows is one the Editor counts as in use, so none is removed while shown', () => {
+  const files = site();
+  const content = read(files);
+  const shown = [content.home.figure, ...content.projects.map((p) => p.figure), ...content.members.map((m) => m.photo)];
+  assert.deepEqual([...change.picturesInUse(files)].sort(), shown.filter(Boolean).sort());
 });

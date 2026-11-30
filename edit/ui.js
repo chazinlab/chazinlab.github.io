@@ -19,12 +19,12 @@ export function h(tag, attributes = {}, ...children) {
  * Opens a sheet titled `title` holding `body` (elements), with `actions` ([{ label, kind, onclick }]) along its
  * foot; a sheet with none has Done. Resolves when it closes. `close()` on the returned object closes it.
  */
-export function sheet(title, body, { actions, wide = false, onclose } = {}) {
+export function sheet(title, body, { actions, onclose } = {}) {
   let closed;
   const done = new Promise((resolve) => (closed = resolve));
   const dialog = h(
     'dialog',
-    { class: `sheet${wide ? ' sheet--wide' : ''}`, 'aria-labelledby': 'sheet-title' },
+    { class: 'sheet', 'aria-labelledby': 'sheet-title' },
     h(
       'header',
       { class: 'sheet__head' },
@@ -61,21 +61,20 @@ export function sheet(title, body, { actions, wide = false, onclose } = {}) {
   return { dialog, close, done };
 }
 
-/** A button that reads as a link, and a button (`kind`: primary, quiet, danger). */
-export const link = (text, onclick) => h('button', { type: 'button', class: 'link', onclick }, text);
+/** A button (`kind`: primary, quiet, danger). */
 export const button = (text, onclick, kind = '') =>
   h('button', { type: 'button', class: `button ${kind ? `button--${kind}` : ''}`, onclick }, text);
 
 /**
- * Calls `fn` once typing has paused; `flush()` calls it at once with what is waiting, `now(...)` with new arguments.
- * A newer call replaces what is waiting, as fits a whole value (a title, the bio).
+ * Calls `fn` once typing has paused; `flush()` calls it at once with what is waiting. A newer call replaces what is
+ * waiting, as fits a whole value (a title, the bio).
  */
-export function debounce(fn, ms = 350, merge = (waiting, args) => args) {
+export function debounce(fn, ms) {
   let timer = null;
   let waiting = null;
   const call = (...args) => {
     clearTimeout(timer);
-    waiting = waiting ? merge(waiting, args) : args;
+    waiting = args;
     timer = setTimeout(call.flush, ms);
   };
   call.flush = () => {
@@ -84,18 +83,8 @@ export function debounce(fn, ms = 350, merge = (waiting, args) => args) {
     if (waiting) fn(...waiting);
     waiting = null;
   };
-  call.now = (...args) => {
-    waiting = waiting ? merge(waiting, args) : args;
-    call.flush();
-  };
   return call;
 }
-
-/**
- * `debounce` for a sheet whose fields each send a patch ({ phone }, then { links }): what is waiting is merged with
- * each newer patch, so a field typed straight after another does not lose the first one's change.
- */
-export const debouncePatch = (fn) => debounce(fn, 350, ([waiting], [patch]) => [{ ...waiting, ...patch }]);
 
 /** Asks the person editing to confirm something; resolves to whether they did. */
 export function confirm(title, text, { yes = 'Yes', danger = false } = {}) {

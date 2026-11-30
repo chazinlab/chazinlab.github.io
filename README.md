@@ -47,6 +47,7 @@ lib/
   front-matter.js         The settings between the --- lines of a Markdown file
   markdown.js             Markdown to HTML, the way Astro wrote it
   html.js                 The html`` template tag every page is written with
+  editor-errors.js        The codes the Editor's Worker and its page answer each other with
   pictures.js             How each kind of picture is sized
   *-model.js              The rules: ordering people, assembling research, citing publications (with tests)
   render/                 The pages (pages.js), their pieces (components.js), the frame (layout.js), the whole site (site.js)

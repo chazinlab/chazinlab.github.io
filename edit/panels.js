@@ -1,8 +1,11 @@
 // The Editor's panels: what can be changed about each piece of content, opened by clicking it on the page (its key,
 // data-edit, lib/render/site.js) or from the bar. Each field makes its change (edit/changes.js) as it is typed into:
 // the page shows it at once, and the Draft keeps it a moment later.
+//
+// A panel shows the Draft's files as they are (read through edit/changes.js), never the content as it was last read
+// without a problem: what was just typed, even a setting the build would turn down, is what the panel shows.
 
-import { FILES, FOLDERS, isItemFile } from '../lib/content.js';
+import { FILES, KINDS, PICTURE_FOLDERS, editKey, itemFile, readEditKey, picturePath } from '../lib/content.js';
 import { searchText } from '../lib/publications-model.js';
 import * as change from './changes.js';
 import { pictureUrl } from './assets.js';
@@ -12,9 +15,11 @@ import { button, confirm, debounce, field, h, sheet, toast } from './ui.js';
 /**
  * @typedef {object} Context  What a panel works with.
  * @property {import('./draft.js').Draft} draft
+ * @property {import('../lib/content.js').Content | null} content  the content last read without a problem: only its
+ *   publication list is used here, as nothing in the Editor changes it
  * @property {(key: string) => void} open  opens another panel
  * @property {() => void} close  closes this one
- * @property {(path: string) => void} navigate  shows another page of the site
+ * @property {(key: string) => void} follow  the panel now shows what has this key (an alumnus renamed)
  */
 
 const markdownHint = 'Blank lines start new paragraphs. *Italic*, **bold**, [a link](https://example.edu).';
@@ -28,12 +33,16 @@ export function flushFields({ closing = false } = {}) {
   if (closing) waiting.clear();
 }
 
-/** A field whose change is made once typing pauses (a whole value at a time, as fits a name or a bio). */
-function typed(label, value, makeChange, ctx, options = {}) {
-  const save = debounce((text) => ctx.draft.change(makeChange(text)), 300);
-  waiting.add(save);
-  return field(label, value, { ...options, oninput: save });
+/** Calls `save(value)` once typing pauses, and before the panel closes or the Draft is published. */
+function onPause(save) {
+  const later = debounce(save, 300);
+  waiting.add(later);
+  return later;
 }
+
+/** A field whose change is made once typing pauses (a whole value at a time, as fits a name or a bio). */
+const typed = (label, value, makeChange, ctx, options = {}) =>
+  field(label, value, { ...options, oninput: onPause((text) => ctx.draft.change(makeChange(text))) });
 
 /** A labelled choice from `options` ([value, label] pairs). */
 function choice(label, value, options, onchange) {
@@ -65,6 +74,35 @@ const section = (title, hint) =>
 
 /** A row of buttons at the foot of a panel. */
 const actions = (...buttons) => h('div', { class: 'panel__actions' }, ...buttons);
+
+/** A small icon button. */
+const icon = (symbol, label, onclick, { disabled = false, title } = {}) =>
+  h('button', { type: 'button', class: 'icon', 'aria-label': label, title, disabled, onclick }, symbol);
+
+/**
+ * The buttons of the entry at `i` of a list of `count` kept in order: up, down, and remove. `move(by)` moves it,
+ * `remove()` takes it out; with `cannotRemove`, removing is turned off and that says why.
+ */
+const listButtons = (name, i, count, { move, remove, cannotRemove }) =>
+  h(
+    'span',
+    { class: 'list-buttons' },
+    icon('↑', `Move ${name} up`, () => move(-1), { disabled: i === 0 }),
+    icon('↓', `Move ${name} down`, () => move(1), { disabled: i === count - 1 }),
+    icon('×', `Remove ${name}`, remove, { disabled: Boolean(cannotRemove), title: cannotRemove }),
+  );
+
+/** "Remove…" at the foot of a panel: asks first (`question`, `consequence`), then makes `removal` and closes the panel. */
+const removeButton = (question, consequence, removal, ctx) =>
+  button(
+    'Remove…',
+    async () => {
+      if (!(await confirm(question, consequence, { yes: 'Remove', danger: true }))) return;
+      ctx.draft.change(removal);
+      ctx.close();
+    },
+    'danger',
+  );
 
 /**
  * A picture field: the picture as it is, and buttons to choose another (made ready in the browser, edit/pictures.js,
@@ -120,9 +158,9 @@ function pictureField(label, { path, folder, stem, kind, hint, set }, ctx) {
  * The papers chosen for something (featured papers, a project's key papers), in order, and a search of the
  * publication list to add more. `save(pmids)` makes the change.
  */
-function paperPicker(chosen, save, ctx, { limit } = {}) {
+function paperPicker(chosen, save, ctx) {
   let list = [...chosen];
-  const publications = ctx.content.publications;
+  const publications = ctx.content?.publications ?? [];
   const byId = new Map(publications.map((pub) => [pub.id, pub]));
   const shown = h('ol', { class: 'papers' });
   const results = h('ul', { class: 'papers papers--found' });
@@ -156,37 +194,10 @@ function paperPicker(chosen, save, ctx, { limit } = {}) {
           'li',
           {},
           pub ? cite(pub) : h('span', { class: 'papers__cite' }, `PMID ${pmid} (not in the publication list)`),
-          h(
-            'span',
-            { class: 'papers__buttons' },
-            h(
-              'button',
-              {
-                type: 'button',
-                class: 'icon',
-                'aria-label': 'Move up',
-                disabled: i === 0,
-                onclick: () => update(list.toSpliced(i, 1).toSpliced(i - 1, 0, pmid)),
-              },
-              '↑',
-            ),
-            h(
-              'button',
-              {
-                type: 'button',
-                class: 'icon',
-                'aria-label': 'Move down',
-                disabled: i === list.length - 1,
-                onclick: () => update(list.toSpliced(i, 1).toSpliced(i + 1, 0, pmid)),
-              },
-              '↓',
-            ),
-            h(
-              'button',
-              { type: 'button', class: 'icon', 'aria-label': 'Remove', onclick: () => update(list.toSpliced(i, 1)) },
-              '×',
-            ),
-          ),
+          listButtons('paper', i, list.length, {
+            move: (by) => update(list.toSpliced(i, 1).toSpliced(i + by, 0, pmid)),
+            remove: () => update(list.toSpliced(i, 1)),
+          }),
         );
       }),
     );
@@ -195,7 +206,6 @@ function paperPicker(chosen, save, ctx, { limit } = {}) {
   }
   function find() {
     const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
-    const full = limit && list.length >= limit;
     const found = words.length
       ? publications
           .filter((pub) => !list.includes(pub.id) && words.every((word) => searchText(pub).includes(word)))
@@ -207,11 +217,7 @@ function paperPicker(chosen, save, ctx, { limit } = {}) {
           'li',
           {},
           cite(pub),
-          h(
-            'button',
-            { type: 'button', class: 'button button--small', disabled: full, onclick: () => update([...list, pub.id]) },
-            'Add',
-          ),
+          h('button', { type: 'button', class: 'button button--small', onclick: () => update([...list, pub.id]) }, 'Add'),
         ),
       ),
     );
@@ -234,15 +240,16 @@ const mover = (label, move) =>
 // ---------- the panels ----------
 
 function sitePanel(ctx) {
-  const { site } = ctx.content;
+  const yaml = change.yamlOf(ctx.draft.state.files, FILES.site) ?? {};
+  const text = (key) => String(yaml[key] ?? '');
   return {
     title: 'Site settings',
     body: [
-      typed('Lab name', site.name, (v) => change.setSite('name', v), ctx, {
+      typed('Lab name', text('name'), (v) => change.setSite('name', v), ctx, {
         hint: 'At the top of the home page and in every page’s title.',
       }),
-      typed('Department', site.affiliation, (v) => change.setSite('affiliation', v), ctx),
-      typed('PI’s name in PubMed', site.piPubmedName, (v) => change.setSite('piPubmedName', v), ctx, {
+      typed('Department', text('affiliation'), (v) => change.setSite('affiliation', v), ctx),
+      typed('PI’s name in PubMed', text('piPubmedName'), (v) => change.setSite('piPubmedName', v), ctx, {
         hint: 'As PubMed writes it, e.g. Chazin WJ. It is shown in bold in citations, and the publication list is every paper with this author (refreshed monthly).',
       }),
       actions(button('Roles and their order…', () => ctx.open('roles'))),
@@ -259,10 +266,8 @@ function sitePanel(ctx) {
 function rolesPanel(ctx) {
   const files = ctx.draft.state.files;
   const roles = change.rolesOf(files);
-  const holders = (role) =>
-    Object.keys(files).filter((path) => isItemFile(path, FOLDERS.members) && change.settingsOf(files, path)?.role === role)
-      .length;
-  const redraw = () => ctx.open('roles');
+  // each change shows at once in the list, drawn again
+  const make = (roleChange) => (ctx.draft.change(roleChange), ctx.open('roles'));
   const adding = h('input', { type: 'text', placeholder: 'A new role', 'aria-label': 'A new role' });
   return {
     title: 'Roles',
@@ -276,55 +281,19 @@ function rolesPanel(ctx) {
         'ol',
         { class: 'roles' },
         roles.map((role, i) => {
-          const count = holders(role);
+          const count = change.membersWithRole(files, role).length;
           const name = h('input', { type: 'text', value: role, 'aria-label': `Rename ${role}` });
-          name.addEventListener('change', () => {
-            ctx.draft.change(change.renameRole(role, name.value));
-            redraw();
-          });
+          name.addEventListener('change', () => make(change.renameRole(role, name.value)));
           return h(
             'li',
             {},
             name,
             h('span', { class: 'roles__count' }, `${count} ${count === 1 ? 'member' : 'members'}`),
-            h(
-              'span',
-              { class: 'papers__buttons' },
-              h(
-                'button',
-                {
-                  type: 'button',
-                  class: 'icon',
-                  'aria-label': `Move ${role} up`,
-                  disabled: i === 0,
-                  onclick: () => (ctx.draft.change(change.moveRole(role, -1)), redraw()),
-                },
-                '↑',
-              ),
-              h(
-                'button',
-                {
-                  type: 'button',
-                  class: 'icon',
-                  'aria-label': `Move ${role} down`,
-                  disabled: i === roles.length - 1,
-                  onclick: () => (ctx.draft.change(change.moveRole(role, 1)), redraw()),
-                },
-                '↓',
-              ),
-              h(
-                'button',
-                {
-                  type: 'button',
-                  class: 'icon',
-                  'aria-label': `Remove ${role}`,
-                  title: count ? 'Members have this role' : '',
-                  disabled: count > 0,
-                  onclick: () => (ctx.draft.change(change.removeRole(role)), redraw()),
-                },
-                '×',
-              ),
-            ),
+            listButtons(role, i, roles.length, {
+              move: (by) => make(change.moveRole(role, by)),
+              remove: () => make(change.removeRole(role)),
+              cannotRemove: count > 0 && 'Members have this role',
+            }),
           );
         }),
       ),
@@ -332,10 +301,7 @@ function rolesPanel(ctx) {
         'form',
         {
           class: 'inline-form',
-          onsubmit: (e) => (
-            e.preventDefault(),
-            adding.value.trim() && (ctx.draft.change(change.addRole(adding.value)), redraw())
-          ),
+          onsubmit: (e) => (e.preventDefault(), adding.value.trim() && make(change.addRole(adding.value))),
         },
         adding,
         h('button', { type: 'submit', class: 'button' }, 'Add role'),
@@ -345,21 +311,21 @@ function rolesPanel(ctx) {
 }
 
 function memberPanel(id, ctx) {
-  const file = `${FOLDERS.members}${id}.md`;
+  const file = itemFile('member', id);
   const files = ctx.draft.state.files;
   const data = change.settingsOf(files, file);
   if (!data) return null;
-  const roles = change.rolesOf(files);
+  const name = String(data.name ?? '');
   return {
-    title: String(data.name ?? 'Member'),
+    title: name || 'Member',
     body: [
-      typed('Name', String(data.name ?? ''), (v) => change.setMember(id, 'name', v), ctx, {
+      typed('Name', name, (v) => change.setMember(id, 'name', v), ctx, {
         hint: 'As it should appear, e.g. Jane Doe, Ph.D.',
       }),
       choice(
         'Role',
         data.role,
-        roles.map((role) => [role, role]),
+        change.rolesOf(files).map((role) => [role, role]),
         (role) => ctx.draft.change(change.setMember(id, 'role', role)),
       ),
       typed('Email', String(data.email ?? ''), (v) => change.setMember(id, 'email', v), ctx, {
@@ -369,8 +335,8 @@ function memberPanel(id, ctx) {
       pictureField(
         'Photo',
         {
-          path: change.picturePath(file, data.photo),
-          folder: `${FOLDERS.members}photos/`,
+          path: picturePath(file, data.photo),
+          folder: PICTURE_FOLDERS.photos,
           stem: id,
           kind: 'headshot',
           hint: 'An upright head-and-shoulders photo. It is shown 4 × 5, cut from the top.',
@@ -381,27 +347,17 @@ function memberPanel(id, ctx) {
       typed('Bio', change.bodyOf(files, file), (v) => change.setBio(id, v), ctx, { rows: 8, hint: markdownHint }),
       actions(
         button('Move to alumni…', async () => {
-          const now = await askNow(String(data.name ?? ''));
+          const now = await askNow(name);
           if (now === null) return;
           ctx.draft.change(change.moveToAlumni(id, now));
           ctx.close();
-          toast(`${data.name} is now among the alumni.`);
+          toast(`${name} is now among the alumni.`);
         }),
-        button(
-          'Remove…',
-          async () => {
-            if (
-              !(await confirm(
-                `Remove ${data.name}?`,
-                'Their card, bio and photo go. To keep them listed as a former member, use Move to alumni instead.',
-                { yes: 'Remove', danger: true },
-              ))
-            )
-              return;
-            ctx.draft.change(change.removeMember(id));
-            ctx.close();
-          },
-          'danger',
+        removeButton(
+          `Remove ${name}?`,
+          'Their card, bio and photo go. To keep them listed as a former member, use Move to alumni instead.',
+          change.removeMember(id),
+          ctx,
         ),
       ),
     ],
@@ -434,29 +390,31 @@ function askNow(name) {
   });
 }
 
+/** Whether an alumnus of that name is listed. */
+const isAlumnus = (files, name) => change.alumniOf(files).some((alum) => alum.name === name);
+
 function alumnusPanel(name, ctx) {
   const entry = change.alumniOf(ctx.draft.state.files).find((alum) => alum.name === name);
   if (!entry) return null;
-  // the panel follows a rename, so a second change finds them by their new name
+  // a name is how an alumnus is found: the panel follows a rename, so the next change finds them by their new one
   let current = name;
-  const nowField = typed('Where they are now', entry.now ?? '', (v) => change.setAlumnus(current, { now: v }), ctx, {
-    hint: 'Leave empty if the lab doesn’t know.',
-  });
   return {
     title: name,
     body: [
       field('Name', name, {
-        oninput: (() => {
-          const save = debounce((value) => {
-            if (!value.trim()) return;
-            ctx.draft.change(change.setAlumnus(current, { name: value }));
-            current = value.trim();
-          }, 300);
-          waiting.add(save);
-          return save;
-        })(),
+        oninput: onPause((value) => {
+          const renamed = value.trim();
+          if (!renamed || renamed === current) return;
+          if (isAlumnus(ctx.draft.state.files, renamed))
+            return void toast(`${renamed} is already among the alumni.`, { error: true });
+          ctx.draft.change(change.setAlumnus(current, { name: renamed }));
+          current = renamed;
+          ctx.follow(editKey('alumnus', current));
+        }),
       }),
-      nowField,
+      typed('Where they are now', entry.now ?? '', (v) => change.setAlumnus(current, { now: v }), ctx, {
+        hint: 'Leave empty if the lab doesn’t know.',
+      }),
       checkbox('In memoriam (shown instead of where they are now)', Boolean(entry.inMemoriam), (on) =>
         ctx.draft.change(change.setAlumnus(current, { inMemoriam: on })),
       ),
@@ -464,8 +422,9 @@ function alumnusPanel(name, ctx) {
         button(
           'Remove…',
           async () => {
+            const question = `Remove ${current} from the alumni?`;
             if (
-              !(await confirm(`Remove ${current} from the alumni?`, 'They will no longer be listed on the People page.', {
+              !(await confirm(question, 'They will no longer be listed on the People page.', {
                 yes: 'Remove',
                 danger: true,
               }))
@@ -482,15 +441,16 @@ function alumnusPanel(name, ctx) {
 }
 
 function themePanel(id, ctx) {
-  const file = `${FOLDERS.themes}${id}.md`;
+  const file = itemFile('theme', id);
   const files = ctx.draft.state.files;
   const data = change.settingsOf(files, file);
   if (!data) return null;
-  const projects = ctx.content.projects.filter((project) => project.theme === id);
+  const name = String(data.name ?? '');
+  const hasProjects = change.ordered(files, 'project', (item) => item.data.theme === id).length > 0;
   return {
-    title: String(data.name ?? 'Theme'),
+    title: name || 'Theme',
     body: [
-      typed('Name', String(data.name ?? ''), (v) => change.setThemeName(id, v), ctx),
+      typed('Name', name, (v) => change.setThemeName(id, v), ctx),
       typed('Summary', change.bodyOf(files, file), (v) => change.setThemeSummary(id, v), ctx, {
         rows: 6,
         hint: `On the home page and at the top of the theme on the Research page. ${markdownHint}`,
@@ -498,23 +458,15 @@ function themePanel(id, ctx) {
       mover('theme', (by) => ctx.draft.change(change.moveTheme(id, by))),
       actions(
         button('Add a project', () => addProject(id, ctx)),
-        button(
-          'Remove…',
-          async () => {
-            if (
-              !(await confirm(`Remove ${data.name}?`, 'The theme and its summary go from the Home and Research pages.', {
-                yes: 'Remove',
-                danger: true,
-              }))
-            )
-              return;
-            ctx.draft.change(change.removeTheme(id));
-            ctx.close();
-          },
-          'danger',
-        ),
+        !hasProjects &&
+          removeButton(
+            `Remove ${name}?`,
+            'The theme and its summary go from the Home and Research pages.',
+            change.removeTheme(id),
+            ctx,
+          ),
       ),
-      projects.length > 0 &&
+      hasProjects &&
         h(
           'p',
           { class: 'field__hint' },
@@ -525,21 +477,22 @@ function themePanel(id, ctx) {
 }
 
 function projectPanel(id, ctx) {
-  const file = `${FOLDERS.projects}${id}.md`;
+  const file = itemFile('project', id);
   const files = ctx.draft.state.files;
   const data = change.settingsOf(files, file);
   if (!data) return null;
-  const themes = ctx.content.themes.toSorted((a, b) => a.order - b.order).map((theme) => [theme.id, theme.name]);
+  const title = String(data.title ?? '');
+  const themes = change.ordered(files, 'theme').map((theme) => [theme.id, String(theme.data.name ?? theme.id)]);
   return {
-    title: String(data.title ?? 'Project'),
+    title: title || 'Project',
     body: [
-      typed('Title', String(data.title ?? ''), (v) => change.setProject(id, 'title', v), ctx),
+      typed('Title', title, (v) => change.setProject(id, 'title', v), ctx),
       choice('Theme', data.theme, themes, (theme) => ctx.draft.change(change.setProjectTheme(id, theme))),
       pictureField(
         'Figure',
         {
-          path: change.picturePath(file, data.figure),
-          folder: `${FOLDERS.projects}figures/`,
+          path: picturePath(file, data.figure),
+          folder: PICTURE_FOLDERS.figures,
           stem: `${id}-figure`,
           kind: 'figure',
           set: (path) => change.setProjectFigure(id, path),
@@ -557,29 +510,20 @@ function projectPanel(id, ctx) {
       paperPicker((data.keyPapers ?? []).map(String), (pmids) => ctx.draft.change(change.setKeyPapers(id, pmids)), ctx),
       mover('project', (by) => ctx.draft.change(change.moveProject(id, by))),
       actions(
-        button(
-          'Remove…',
-          async () => {
-            if (
-              !(await confirm(
-                `Remove ${data.title}?`,
-                'The project, its figure and its description go from the Research page.',
-                { yes: 'Remove', danger: true },
-              ))
-            )
-              return;
-            ctx.draft.change(change.removeProject(id));
-            ctx.close();
-          },
-          'danger',
+        removeButton(
+          `Remove ${title}?`,
+          'The project, its figure and its description go from the Research page.',
+          change.removeProject(id),
+          ctx,
         ),
       ),
     ],
   };
 }
 
-function missionPanel(ctx) {
-  return {
+/** The home page's three panels, by the part of it clicked (home:mission, home:figure, home:featured). */
+const homePanels = {
+  mission: (ctx) => ({
     title: 'Mission',
     body: [
       typed('Mission', change.bodyOf(ctx.draft.state.files, FILES.home), change.setMission, ctx, {
@@ -587,47 +531,47 @@ function missionPanel(ctx) {
         hint: `The sentence under the lab’s name on the home page. ${markdownHint}`,
       }),
     ],
-  };
-}
+  }),
 
-function homeFigurePanel(ctx) {
-  const data = change.settingsOf(ctx.draft.state.files, FILES.home) ?? {};
-  return {
-    title: 'Home page figure',
-    body: [
-      pictureField(
-        'Figure',
-        {
-          path: change.picturePath(FILES.home, data.figure),
-          folder: 'content/pages/',
-          stem: 'home-figure',
-          kind: 'figure',
-          hint: 'The large picture on the home page: a lab photo or a figure.',
-          set: change.setHomeFigure,
-        },
-        ctx,
-      ),
-      typed('Caption', String(data.caption ?? ''), change.setHomeCaption, ctx, {
-        hint: 'Describes the picture; also read aloud by screen readers.',
-      }),
-    ],
-  };
-}
+  figure(ctx) {
+    const data = change.settingsOf(ctx.draft.state.files, FILES.home) ?? {};
+    return {
+      title: 'Home page figure',
+      body: [
+        pictureField(
+          'Figure',
+          {
+            path: picturePath(FILES.home, data.figure),
+            folder: PICTURE_FOLDERS.pages,
+            stem: 'home-figure',
+            kind: 'figure',
+            hint: 'The large picture on the home page: a lab photo or a figure.',
+            set: change.setHomeFigure,
+          },
+          ctx,
+        ),
+        typed('Caption', String(data.caption ?? ''), change.setHomeCaption, ctx, {
+          hint: 'Describes the picture; also read aloud by screen readers.',
+        }),
+      ],
+    };
+  },
 
-function featuredPanel(ctx) {
-  const data = change.settingsOf(ctx.draft.state.files, FILES.home) ?? {};
-  return {
-    title: 'Featured publications',
-    body: [
-      h(
-        'p',
-        { class: 'field__hint' },
-        'The papers the home page shows, in this order. With none chosen, it shows the five most recent.',
-      ),
-      paperPicker((data.featuredPapers ?? []).map(String), (pmids) => ctx.draft.change(change.setFeatured(pmids)), ctx),
-    ],
-  };
-}
+  featured(ctx) {
+    const data = change.settingsOf(ctx.draft.state.files, FILES.home) ?? {};
+    return {
+      title: 'Featured publications',
+      body: [
+        h(
+          'p',
+          { class: 'field__hint' },
+          'The papers the home page shows, in this order. With none chosen, it shows the five most recent.',
+        ),
+        paperPicker((data.featuredPapers ?? []).map(String), (pmids) => ctx.draft.change(change.setFeatured(pmids)), ctx),
+      ],
+    };
+  },
+};
 
 function contactPanel(ctx) {
   const files = ctx.draft.state.files;
@@ -660,7 +604,7 @@ function contactPanel(ctx) {
 
 // ---------- adding ----------
 
-/** Asks for a name, then adds the item and opens its panel. */
+/** Asks for a name; resolves to it, or null when not asked to go on. */
 function ask(title, label, { placeholder, extra } = {}) {
   return new Promise((resolve) => {
     let answer = null;
@@ -676,94 +620,85 @@ function ask(title, label, { placeholder, extra } = {}) {
   });
 }
 
+/** The role a new member most likely has: the one most members have now (of two as common, the later one). */
+function likelyRole(files, roles) {
+  let best = roles.at(-1);
+  for (const role of roles) {
+    if (change.membersWithRole(files, role).length >= change.membersWithRole(files, best).length) best = role;
+  }
+  return best;
+}
+
 export async function addMember(ctx) {
-  const roles = change.rolesOf(ctx.draft.state.files);
+  const files = ctx.draft.state.files;
+  const roles = change.rolesOf(files);
+  const likely = likelyRole(files, roles);
   const role = h(
     'select',
     {},
-    roles.map((r) => h('option', { value: r, selected: r === 'Graduate Student' }, r)),
+    roles.map((r) => h('option', { value: r, selected: r === likely }, r)),
   );
   const name = await ask('Add a member', 'Name', {
     placeholder: 'e.g. Jane Doe',
     extra: h('div', { class: 'field' }, h('label', { class: 'field__label' }, 'Role'), role),
   });
   if (!name) return;
-  const id = change.newId(ctx.draft.state.files, FOLDERS.members, name);
+  const id = change.newId(ctx.draft.state.files, KINDS.member.folder, name);
   ctx.draft.change(change.addMember(id, { name, role: role.value }));
-  ctx.open(`member:${id}`);
+  ctx.open(editKey('member', id));
 }
 
 export async function addAlumnus(ctx) {
   const name = await ask('Add a former member', 'Name', { placeholder: 'e.g. Jane Doe' });
   if (!name) return;
-  ctx.draft.change(change.addAlumnus({ name, now: '' }));
-  ctx.open(`alumnus:${name}`);
+  // a name already listed opens that person, rather than adding them twice
+  if (!isAlumnus(ctx.draft.state.files, name)) ctx.draft.change(change.addAlumnus({ name, now: '' }));
+  ctx.open(editKey('alumnus', name));
 }
 
 export async function addTheme(ctx) {
   const name = await ask('Add a research theme', 'Name', { placeholder: 'e.g. Metal Homeostasis' });
   if (!name) return;
-  const id = change.newId(ctx.draft.state.files, FOLDERS.themes, name);
+  const id = change.newId(ctx.draft.state.files, KINDS.theme.folder, name);
   ctx.draft.change(change.addTheme(id, name));
-  ctx.open(`theme:${id}`);
+  ctx.open(editKey('theme', id));
 }
 
 export async function addProject(theme, ctx) {
   const title = await ask('Add a project', 'Title', { placeholder: 'e.g. Structure of the RPA–DNA complex' });
   if (!title) return;
-  const id = change.newId(ctx.draft.state.files, FOLDERS.projects, `${theme}-${title}`);
+  const id = change.newId(ctx.draft.state.files, KINDS.project.folder, `${theme}-${title}`);
   ctx.draft.change(change.addProject(id, { theme, title }));
-  ctx.open(`project:${id}`);
+  ctx.open(editKey('project', id));
 }
+
+/** Each kind's panel, from the id in its key (lib/content.js KINDS). */
+const PANELS = {
+  site: (id, ctx) => sitePanel(ctx),
+  roles: (id, ctx) => rolesPanel(ctx),
+  member: memberPanel,
+  alumnus: alumnusPanel,
+  theme: themePanel,
+  project: projectPanel,
+  home: (id, ctx) => homePanels[id]?.(ctx) ?? null,
+  contact: (id, ctx) => contactPanel(ctx),
+};
 
 /** The panel for a piece of content's key (data-edit), or null when it is no longer there. */
 export function panelFor(key, ctx) {
-  const [kind, ...rest] = key.split(':');
-  const id = rest.join(':');
-  switch (kind) {
-    case 'site':
-      return sitePanel(ctx);
-    case 'roles':
-      return rolesPanel(ctx);
-    case 'member':
-      return memberPanel(id, ctx);
-    case 'alumnus':
-      return alumnusPanel(id, ctx);
-    case 'theme':
-      return themePanel(id, ctx);
-    case 'project':
-      return projectPanel(id, ctx);
-    case 'home':
-      return id === 'mission' ? missionPanel(ctx) : id === 'figure' ? homeFigurePanel(ctx) : featuredPanel(ctx);
-    case 'contact':
-      return contactPanel(ctx);
-    default:
-      return null;
-  }
+  const { kind, id } = readEditKey(key);
+  return Object.hasOwn(PANELS, kind) ? PANELS[kind](id, ctx) : null;
 }
 
 /** The title of the panel for `key`, as the Draft is now: a member's or theme's name, a project's title. */
 export function titleFor(key, ctx) {
-  const [kind, ...rest] = key.split(':');
-  const id = rest.join(':');
-  const folder = { member: FOLDERS.members, theme: FOLDERS.themes, project: FOLDERS.projects }[kind];
-  if (!folder) return null;
-  const data = change.settingsOf(ctx.draft.state.files, `${folder}${id}.md`);
-  const title = data?.[kind === 'project' ? 'title' : 'name'];
-  return title ? String(title) : null;
+  const { kind, id } = readEditKey(key);
+  const { title } = KINDS[kind] ?? {};
+  if (kind === 'alumnus') return id;
+  if (!title) return null;
+  const value = change.settingsOf(ctx.draft.state.files, itemFile(kind, id))?.[title];
+  return value ? String(value) : null;
 }
 
 /** The page of the site a piece of content is shown on, for opening its panel from another page. */
-export function pageOfKey(key) {
-  const kind = key.split(':')[0];
-  return (
-    {
-      member: '/people/',
-      alumnus: '/people/',
-      roles: '/people/',
-      project: '/research/',
-      theme: '/research/',
-      contact: '/contact/',
-    }[kind] ?? null
-  );
-}
+export const pageOfKey = (key) => KINDS[readEditKey(key).kind]?.page ?? null;

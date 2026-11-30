@@ -9,7 +9,7 @@
  * with every comment and the rest of the file as it was.
  */
 import { isMap, parse as parseYaml } from 'yaml';
-import { FILES, FOLDERS, idOf, isItemFile } from '../lib/content.js';
+import { FILES, FOLDERS, KINDS, idOf, isItemFile, itemFile, kindOfFile, picturePath } from '../lib/content.js';
 import {
   editMarkdown,
   editYaml,
@@ -100,24 +100,13 @@ export function pictureSetting(fromFile, picturePath) {
   return `${up ? '../'.repeat(up) : './'}${to.slice(shared).join('/')}`;
 }
 
-/** The picture path a setting points at, from the folder of the file that names it: ./photos/x.jpg → content/…/photos/x.jpg */
-export function picturePath(fromFile, setting) {
-  if (typeof setting !== 'string' || !setting) return null;
-  const parts = fromFile.split('/').slice(0, -1);
-  for (const part of setting.split('/')) {
-    if (part === '..') parts.pop();
-    else if (part !== '.' && part) parts.push(part);
-  }
-  return parts.join('/');
-}
-
-/** Every picture a content file still points at. */
-function picturesInUse(files) {
+/** Every picture a content file still points at, through the picture settings of its kind (lib/content.js KINDS). */
+export function picturesInUse(files) {
   const used = new Set();
-  for (const [path, text] of Object.entries(files)) {
-    if (typeof text !== 'string' || !path.endsWith('.md')) continue;
-    const data = settingsOf(files, path);
-    for (const key of ['photo', 'figure']) {
+  for (const path of Object.keys(files)) {
+    const pictures = KINDS[kindOfFile(path)?.kind]?.pictures ?? [];
+    const data = pictures.length ? settingsOf(files, path) : null;
+    for (const key of pictures) {
       const picture = picturePath(path, data?.[key]);
       if (picture) used.add(picture);
     }
@@ -151,24 +140,26 @@ const all =
 /** Sets one of the site settings (content/site.yaml): name, affiliation or piPubmedName. */
 export const setSite = (field, value) => yaml(FILES.site, (doc) => setSetting(doc, field, value.trim()));
 
+/** The value of the YAML file at `path`, or null when it is not there or can't be read. */
+export function yamlOf(files, path) {
+  if (typeof files[path] !== 'string') return null;
+  try {
+    return parseYaml(files[path]) ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** The roles, in order (content/people/roles.yaml). */
 export function rolesOf(files) {
-  try {
-    const roles = parseYaml(files[FILES.roles] ?? '');
-    return Array.isArray(roles) ? roles.filter((role) => typeof role === 'string') : [];
-  } catch {
-    return [];
-  }
+  const roles = yamlOf(files, FILES.roles);
+  return Array.isArray(roles) ? roles.filter((role) => typeof role === 'string') : [];
 }
 
 /** The alumni, as alumni.yaml lists them (not sorted). */
 export function alumniOf(files) {
-  try {
-    const alumni = parseYaml(files[FILES.alumni] ?? '');
-    return Array.isArray(alumni) ? alumni.filter((entry) => entry && typeof entry.name === 'string') : [];
-  } catch {
-    return [];
-  }
+  const alumni = yamlOf(files, FILES.alumni);
+  return Array.isArray(alumni) ? alumni.filter((entry) => entry && typeof entry.name === 'string') : [];
 }
 
 /** Adds a role at the end of the list (the bottom of the People page). */
@@ -178,6 +169,10 @@ export const addRole = (role) =>
     doc.contents.items.push(doc.createNode(role.trim()));
   });
 
+/** The files of the members who have `role`. */
+export const membersWithRole = (files, role) =>
+  Object.keys(files).filter((path) => isItemFile(path, FOLDERS.members) && settingsOf(files, path)?.role === role);
+
 /** Renames a role, and every member who has it. */
 export const renameRole = (from, to) => (files) => {
   const name = to.trim();
@@ -186,10 +181,7 @@ export const renameRole = (from, to) => (files) => {
     const item = doc.contents.items.find((node) => node.value === from);
     if (item) item.value = name;
   })(files);
-  for (const path of Object.keys(next)) {
-    if (isItemFile(path, FOLDERS.members) && settingsOf(next, path)?.role === from)
-      next = markdown(path, { settings: { role: name } })(next);
-  }
+  for (const path of membersWithRole(next, from)) next = markdown(path, { settings: { role: name } })(next);
   return next;
 };
 
@@ -206,10 +198,7 @@ export const moveRole = (role, by) =>
 
 /** Removes a role no member has. */
 export const removeRole = (role) => (files) => {
-  const inUse = Object.keys(files).some(
-    (path) => isItemFile(path, FOLDERS.members) && settingsOf(files, path)?.role === role,
-  );
-  if (inUse) return files;
+  if (membersWithRole(files, role).length) return files;
   return yaml(FILES.roles, (doc) => {
     doc.contents.items = doc.contents.items.filter((node) => node.value !== role);
   })(files);
@@ -217,16 +206,14 @@ export const removeRole = (role) => (files) => {
 
 // ---------- members and alumni ----------
 
-const memberFile = (id) => `${FOLDERS.members}${id}.md`;
-
 /** Adds a member (their file named `id`, from newId) with a name and role; the rest is set afterwards. */
 export const addMember =
   (id, { name, role }) =>
   (files) =>
-    files[memberFile(id)] === undefined
+    files[itemFile('member', id)] === undefined
       ? withFile(
           files,
-          memberFile(id),
+          itemFile('member', id),
           writeMarkdown(
             editYaml('', (doc) => {
               setSetting(doc, 'name', name.trim());
@@ -239,47 +226,48 @@ export const addMember =
 
 /** Sets a member's name, role or email (an empty email is none). */
 export const setMember = (id, field, value) =>
-  markdown(memberFile(id), { settings: { [field]: field === 'email' ? orUnset(value) : value.trim() } });
+  markdown(itemFile('member', id), { settings: { [field]: field === 'email' ? orUnset(value) : value.trim() } });
 
 /** Writes a member's bio (Markdown). */
-export const setBio = (id, text) => markdown(memberFile(id), { body: text });
+export const setBio = (id, text) => markdown(itemFile('member', id), { body: text });
 
 /** Sets a member's photo to the picture at `path`, or none. */
-export const setPhoto = (id, path) => setPicture(memberFile(id), 'photo', path);
+export const setPhoto = (id, path) => setPicture(itemFile('member', id), 'photo', path);
 
 /** Removes a member, and their photo. */
 export const removeMember = (id) => (files) => {
-  const file = memberFile(id);
+  const file = itemFile('member', id);
   const photo = picturePath(file, settingsOf(files, file)?.photo);
   return withoutUnused(withFile(files, file, undefined), [photo]);
 };
 
-/** Adds someone to the alumni, at the end of the list (the People page sorts it). */
+/** The alumni entry named `name`, in an alumni.yaml Document. */
+const alumnusNode = (doc, name) => doc.contents?.items?.find((node) => isMap(node) && node.get('name') === name);
+
+/** Adds someone to the alumni, at the end of the list (the People page sorts it); nothing when the name is listed. */
 export const addAlumnus = ({ name, now }) =>
   yaml(FILES.alumni, (doc) => {
-    if (!name.trim()) return;
+    if (!name.trim() || alumnusNode(doc, name.trim())) return;
     const entry = { name: name.trim(), ...(orUnset(now) ? { now: orUnset(now) } : {}) };
     if (!doc.contents) doc.contents = doc.createNode([]);
     doc.contents.items.push(doc.createNode(entry));
   });
 
-/** The alumni entry named `name`, in an alumni.yaml Document. */
-const alumnusNode = (doc, name) => doc.contents?.items?.find((node) => isMap(node) && node.get('name') === name);
-
 /**
- * Changes an alumnus (the first one of that name): `patch` sets name, now (empty for unknown) or inMemoriam (true, or
+ * Changes an alumnus: `patch` sets name (not one another alumnus has), now (empty for unknown) or inMemoriam (true, or
  * false to remove it; it replaces `now`, as the page shows one or the other).
  */
 export const setAlumnus = (name, patch) =>
   yaml(FILES.alumni, (doc) => {
     const node = alumnusNode(doc, name);
     if (!node) return;
-    if ('name' in patch && patch.name.trim()) setSetting(doc, 'name', patch.name.trim(), node);
+    const rename = patch.name?.trim();
+    if (rename && !alumnusNode(doc, rename)) setSetting(doc, 'name', rename, node);
     if ('now' in patch) setSetting(doc, 'now', orUnset(patch.now), node);
     if ('inMemoriam' in patch) setSetting(doc, 'inMemoriam', patch.inMemoriam ? true : undefined, node);
   });
 
-/** Removes an alumnus (the first one of that name). */
+/** Removes an alumnus. */
 export const removeAlumnus = (name) =>
   yaml(FILES.alumni, (doc) => {
     const node = alumnusNode(doc, name);
@@ -288,18 +276,16 @@ export const removeAlumnus = (name) =>
 
 /** Moves a member to the alumni, with where they are now: their file and photo go, and they join alumni.yaml. */
 export const moveToAlumni = (id, now) => (files) => {
-  const name = settingsOf(files, memberFile(id))?.name;
+  const name = settingsOf(files, itemFile('member', id))?.name;
   if (!name) return files;
   return all(addAlumnus({ name: String(name), now }), removeMember(id))(files);
 };
 
 // ---------- research ----------
 
-const themeFile = (id) => `${FOLDERS.themes}${id}.md`;
-const projectFile = (id) => `${FOLDERS.projects}${id}.md`;
-
-/** The items in `folder` whose settings pass `keep`, each { id, path, data }, by their `order`. */
-function ordered(files, folder, keep = () => true) {
+/** The items of a kind (theme or project) whose settings pass `keep`, each { id, path, data }, by their `order`. */
+export function ordered(files, kind, keep = () => true) {
+  const { folder } = KINDS[kind];
   return Object.keys(files)
     .filter((path) => isItemFile(path, folder))
     .map((path) => ({ id: idOf(path, folder), path, data: settingsOf(files, path) ?? {} }))
@@ -307,117 +293,106 @@ function ordered(files, folder, keep = () => true) {
     .sort((a, b) => (Number(a.data.order) || 0) - (Number(b.data.order) || 0) || a.id.localeCompare(b.id));
 }
 
-/** Writes `order` 1, 2, 3… on `items` in the order given, changing only those whose number changes. */
-function renumber(files, items) {
-  return items.reduce(
+/** The projects of a theme, by their `order`. */
+const projectsIn = (files, theme) => ordered(files, 'project', (item) => item.data.theme === theme);
+
+/**
+ * The `order` that puts an item after all of `items`. Numbers need not run without gaps (removing an item leaves
+ * one), so it is one more than the largest, not than how many there are.
+ */
+const after = (items) => Math.max(0, ...items.map((item) => Number(item.data.order) || 0)) + 1;
+
+/**
+ * Moves the item `id` of `items` `by` places. It trades its `order` with the item it passes, so only those two files
+ * change; where the numbers can't tell them apart (both the same), every item is numbered 1, 2, 3… instead.
+ */
+function move(files, items, id, by) {
+  const at = items.findIndex((item) => item.id === id);
+  const to = at + by;
+  if (at < 0 || to < 0 || to >= items.length) return files;
+  const [a, b] = [items[at], items[to]];
+  if (Number(a.data.order) !== Number(b.data.order) && [a, b].every((item) => Number.isFinite(Number(item.data.order)))) {
+    return all(
+      markdown(a.path, { settings: { order: Number(b.data.order) } }),
+      markdown(b.path, { settings: { order: Number(a.data.order) } }),
+    )(files);
+  }
+  const list = items.toSpliced(at, 1).toSpliced(to, 0, a);
+  return list.reduce(
     (next, item, i) =>
       Number(item.data.order) === i + 1 ? next : markdown(item.path, { settings: { order: i + 1 } })(next),
     files,
   );
 }
 
-/** Moves the item `id` of `items` `by` places, and renumbers them. */
-function move(files, items, id, by) {
-  const at = items.findIndex((item) => item.id === id);
-  const to = at + by;
-  if (at < 0 || to < 0 || to >= items.length) return files;
-  const list = [...items];
-  const [item] = list.splice(at, 1);
-  list.splice(to, 0, item);
-  return renumber(files, list);
-}
-
 /** Adds a theme, last. */
 export const addTheme = (id, name) => (files) => {
-  if (files[themeFile(id)] !== undefined) return files;
-  const order = ordered(files, FOLDERS.themes).length + 1;
+  if (files[itemFile('theme', id)] !== undefined) return files;
   const yamlText = editYaml('', (doc) => {
     setSetting(doc, 'name', name.trim());
-    setSetting(doc, 'order', order);
+    setSetting(doc, 'order', after(ordered(files, 'theme')));
   });
-  return withFile(files, themeFile(id), writeMarkdown(yamlText, ''));
+  return withFile(files, itemFile('theme', id), writeMarkdown(yamlText, ''));
 };
 
 /** Renames a theme. */
-export const setThemeName = (id, name) => markdown(themeFile(id), { settings: { name: name.trim() } });
+export const setThemeName = (id, name) => markdown(itemFile('theme', id), { settings: { name: name.trim() } });
 
 /** Writes a theme's summary (Markdown). */
-export const setThemeSummary = (id, text) => markdown(themeFile(id), { body: text });
+export const setThemeSummary = (id, text) => markdown(itemFile('theme', id), { body: text });
 
 /** Moves a theme `by` places on the Home and Research pages. */
-export const moveTheme = (id, by) => (files) => move(files, ordered(files, FOLDERS.themes), id, by);
+export const moveTheme = (id, by) => (files) => move(files, ordered(files, 'theme'), id, by);
 
-/** Removes a theme that has no projects. */
-export const removeTheme = (id) => (files) => {
-  if (ordered(files, FOLDERS.projects, (item) => item.data.theme === id).length) return files;
-  return renumber(
-    withFile(files, themeFile(id), undefined),
-    ordered(withFile(files, themeFile(id), undefined), FOLDERS.themes),
-  );
-};
+/** Removes a theme that has no projects; the other themes keep their numbers. */
+export const removeTheme = (id) => (files) =>
+  projectsIn(files, id).length ? files : withFile(files, itemFile('theme', id), undefined);
 
 /** Adds a project, last in its theme. */
 export const addProject =
   (id, { theme, title }) =>
   (files) => {
-    if (files[projectFile(id)] !== undefined) return files;
-    const order = ordered(files, FOLDERS.projects, (item) => item.data.theme === theme).length + 1;
+    if (files[itemFile('project', id)] !== undefined) return files;
     const yamlText = editYaml('', (doc) => {
       setSetting(doc, 'title', title.trim());
       setSetting(doc, 'theme', theme);
-      setSetting(doc, 'order', order);
+      setSetting(doc, 'order', after(projectsIn(files, theme)));
       setSetting(doc, 'caption', '');
       setSetting(doc, 'keyPapers', []);
     });
-    return withFile(files, projectFile(id), writeMarkdown(yamlText, ''));
+    return withFile(files, itemFile('project', id), writeMarkdown(yamlText, ''));
   };
 
 /** Sets a project's title or figure caption. */
 export const setProject = (id, field, value) =>
-  markdown(projectFile(id), { settings: { [field]: field === 'caption' ? value : value.trim() } });
+  markdown(itemFile('project', id), { settings: { [field]: field === 'caption' ? value : value.trim() } });
 
-/** Moves a project to another theme, last there; both themes are renumbered. */
+/** Moves a project to another theme, last there; the projects of both keep their numbers. */
 export const setProjectTheme = (id, theme) => (files) => {
-  const from = settingsOf(files, projectFile(id))?.theme;
-  if (!from || from === theme || files[themeFile(theme)] === undefined) return files;
-  const last = ordered(files, FOLDERS.projects, (item) => item.data.theme === theme).length + 1;
-  const next = markdown(projectFile(id), { settings: { theme, order: last } })(files);
-  return renumber(
-    next,
-    ordered(next, FOLDERS.projects, (item) => item.data.theme === from),
-  );
+  const from = settingsOf(files, itemFile('project', id))?.theme;
+  if (!from || from === theme || files[itemFile('theme', theme)] === undefined) return files;
+  return markdown(itemFile('project', id), { settings: { theme, order: after(projectsIn(files, theme)) } })(files);
 };
 
 /** Writes a project's description (Markdown). */
-export const setProjectBody = (id, text) => markdown(projectFile(id), { body: text });
+export const setProjectBody = (id, text) => markdown(itemFile('project', id), { body: text });
 
 /** Sets a project's figure to the picture at `path`, or none. */
-export const setProjectFigure = (id, path) => setPicture(projectFile(id), 'figure', path);
+export const setProjectFigure = (id, path) => setPicture(itemFile('project', id), 'figure', path);
 
 /** Sets a project's key papers (PMIDs, in order). */
-export const setKeyPapers = (id, pmids) => markdown(projectFile(id), { settings: { keyPapers: asPmids(pmids) } });
+export const setKeyPapers = (id, pmids) => markdown(itemFile('project', id), { settings: { keyPapers: asPmids(pmids) } });
 
 /** Moves a project `by` places within its theme. */
-export const moveProject = (id, by) => (files) => {
-  const theme = settingsOf(files, projectFile(id))?.theme;
-  return move(
-    files,
-    ordered(files, FOLDERS.projects, (item) => item.data.theme === theme),
-    id,
-    by,
-  );
-};
+export const moveProject = (id, by) => (files) =>
+  move(files, projectsIn(files, settingsOf(files, itemFile('project', id))?.theme), id, by);
 
-/** Removes a project, and its figure; the rest of its theme is renumbered. */
+/** Removes a project, and its figure; the rest of its theme keep their numbers. */
 export const removeProject = (id) => (files) => {
-  const file = projectFile(id);
+  const file = itemFile('project', id);
   const data = settingsOf(files, file);
   if (!data) return files;
-  const next = withoutUnused(withFile(files, file, undefined), [picturePath(file, data.figure)]);
-  return renumber(
-    next,
-    ordered(next, FOLDERS.projects, (item) => item.data.theme === data.theme),
-  );
+  return withoutUnused(withFile(files, file, undefined), [picturePath(file, data.figure)]);
 };
 
 // ---------- the home and contact pages ----------
@@ -455,26 +430,31 @@ export const setJoining = (text) => markdown(FILES.contact, { body: text });
 /** Adds a picture that is already in the Draft (uploaded, edit/draft.js), so the files know of it. */
 export const addPicture = (path, sha) => (files) => withFile(files, path, { sha });
 
+/**
+ * Removes the pictures among `paths` that nothing shows: one uploaded whose change was never made (the site was going
+ * live, or the change failed) would otherwise go out with the next Publish. Made just before publishing, on the
+ * paths the Draft changes, so a picture on the site that nothing shows yet is left alone.
+ */
+export const removeUnusedPictures = (paths) => (files) => withoutUnused(files, paths);
+
 // ---------- saying what changed ----------
 
-/** What a changed file is, in words, for the Editor's bar: "Joshua Huang", "the home page", "alumni". */
-export function describeChange(path, files) {
-  if (path === FILES.site) return 'site settings';
-  if (path === FILES.roles) return 'roles';
-  if (path === FILES.alumni) return 'alumni';
-  if (path === FILES.home) return 'the home page';
-  if (path === FILES.contact) return 'contact details';
-  for (const [folder, key] of [
-    [FOLDERS.members, 'name'],
-    [FOLDERS.themes, 'name'],
-    [FOLDERS.projects, 'title'],
-  ]) {
-    if (isItemFile(path, folder)) return String(settingsOf(files, path)?.[key] ?? idOf(path, folder));
-  }
-  return null;
+/**
+ * What a changed file is, in words, for the Editor's bar: "Joshua Huang", "the home page", "alumni". An item no
+ * longer in `files` is named as `before` (the site as it is) has it, and said to be removed. null for a picture,
+ * which counts with what shows it.
+ */
+export function describeChange(path, files, before = {}) {
+  const what = kindOfFile(path);
+  if (!what) return null;
+  const { title, called } = KINDS[what.kind];
+  if (what.id === undefined) return called;
+  const gone = typeof files[path] !== 'string';
+  const name = settingsOf(gone ? before : files, path)?.[title] ?? what.id;
+  return gone ? `${name} (removed)` : String(name);
 }
 
-/** The changed files in words, each once; a picture counts with what shows it. */
-export function describeChanges(paths, files) {
-  return [...new Set(paths.map((path) => describeChange(path, files)).filter(Boolean))];
+/** The changed files in words, each once. */
+export function describeChanges(paths, files, before = {}) {
+  return [...new Set(paths.map((path) => describeChange(path, files, before)).filter(Boolean))];
 }

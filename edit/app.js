@@ -5,11 +5,13 @@
 
 import * as styles from 'editor:styles';
 import { ContentError, readContent } from '../lib/content.js';
+import { ERROR } from '../lib/editor-errors.js';
 import { SITE_URL } from '../lib/render/layout.js';
 import { renderSite } from '../lib/render/site.js';
 import { createAssets, picturesOf } from './assets.js';
-import { describeChanges, isPicture } from './changes.js';
-import { createDraft, ApiError } from './draft.js';
+import { isApiError } from './api.js';
+import { describeChanges, isPicture, removeUnusedPictures } from './changes.js';
+import { createDraft } from './draft.js';
 import { addAlumnus, addMember, addProject, addTheme, flushFields, pageOfKey, panelFor, titleFor } from './panels.js';
 import { ago, confirm, h, toast } from './ui.js';
 
@@ -55,8 +57,13 @@ const ctx = {
   },
   open: (key) => openPanel(key),
   close: () => closePanel(),
-  navigate: (page) => navigate(page),
+  follow(key) {
+    opened = key;
+  },
 };
+
+/** The changed files in words, a removed one named as the site has it (edit/changes.js describeChanges). */
+const described = (paths) => describeChanges(paths, draft.state.files, { ...draft.state.site, ...draft.state.saved });
 
 // ---------- drawing the page ----------
 
@@ -137,36 +144,33 @@ const addButton = (doc, label, onclick, extra = '') => {
   return button;
 };
 
+/**
+ * What the Editor puts in each place a page marks for it (data-editor-slot, lib/render/site.js), by the slot's name;
+ * `arg` is what follows a colon in it (add-project:genome-maintenance → the theme).
+ */
+const SLOTS = {
+  'add-member': (doc) => addButton(doc, '+ Add a member', () => addMember(ctx), 'ed-add--card'),
+  'add-alumnus': (doc) => addButton(doc, '+ Add a former member', () => addAlumnus(ctx)),
+  roles: (doc) => addButton(doc, 'Roles and their order…', () => openPanel('roles'), 'ed-add--quiet'),
+  'add-project': (doc, theme) => addButton(doc, '+ Add a project', () => addProject(theme, ctx)),
+  'add-theme': (doc) => addButton(doc, '+ Add a research theme', () => addTheme(ctx)),
+  'publications-note': (doc) =>
+    Object.assign(doc.createElement('p'), {
+      className: 'ed-note',
+      textContent:
+        'The publication list comes from PubMed and refreshes itself every month, so there is nothing to edit here. Featured papers are chosen on the home page, key papers on each project.',
+    }),
+};
+
 /** Marks the page in the frame: what is selected, what can be added, and what clicking does. */
 function decorate(doc) {
   doc.documentElement.classList.add('ed-page');
   // each piece of content can be reached with Tab and opened with Enter or Space, as well as clicked
   for (const el of doc.querySelectorAll('[data-edit]')) el.tabIndex = 0;
-  if (opened) doc.querySelectorAll(`[data-edit="${CSS.escape(opened)}"]`).forEach((el) => el.classList.add('ed-selected'));
-
-  if (route === '/people/') {
-    const members = doc.querySelector('.members');
-    members?.append(addButton(doc, '+ Add a member', () => addMember(ctx), 'ed-add--card'));
-    const alumni = doc.querySelector('.alumni');
-    alumni?.after(addButton(doc, '+ Add a former member', () => addAlumnus(ctx)));
-    const roles = addButton(doc, 'Roles and their order…', () => openPanel('roles'), 'ed-add--quiet');
-    doc.querySelector('main h1')?.after(roles);
-  }
-  if (route === '/research/') {
-    for (const section of doc.querySelectorAll('section[id]')) {
-      const theme = section.id;
-      section.querySelector('.projects')?.append(addButton(doc, '+ Add a project', () => addProject(theme, ctx)));
-    }
-    const last = [...doc.querySelectorAll('main > section')].at(-1);
-    last?.after(Object.assign(doc.createElement('div'), { className: 'container ed-tail' }));
-    doc.querySelector('.ed-tail')?.append(addButton(doc, '+ Add a research theme', () => addTheme(ctx)));
-  }
-  if (route === '/publications/') {
-    const note = doc.createElement('p');
-    note.className = 'ed-note';
-    note.textContent =
-      'The publication list comes from PubMed and refreshes itself every month, so there is nothing to edit here. Featured papers are chosen on the home page, key papers on each project.';
-    doc.querySelector('main h1')?.after(note);
+  markSelected(doc);
+  for (const slot of doc.querySelectorAll('[data-editor-slot]')) {
+    const [name, arg] = slot.dataset.editorSlot.split(/:(.*)/);
+    slot.replaceWith(SLOTS[name](doc, arg));
   }
 
   doc.addEventListener('keydown', (event) => {
@@ -250,8 +254,7 @@ function closePanel() {
   markSelected();
 }
 
-function markSelected() {
-  const doc = frame.contentDocument;
+function markSelected(doc = frame.contentDocument) {
   doc?.querySelectorAll('.ed-selected').forEach((el) => el.classList.remove('ed-selected'));
   if (opened) doc?.querySelectorAll(`[data-edit="${CSS.escape(opened)}"]`).forEach((el) => el.classList.add('ed-selected'));
 }
@@ -286,17 +289,21 @@ const SAYS = {
       { class: 'bar__status is-error' },
       'Your last publish has not reached the site. The Actions tab on GitHub says why; your changes are safe.',
     ),
-  changes: ({ files }, { changes }) =>
-    h(
+  // counted as what was changed, not as files: a new photo is one change to its member, not two files
+  changes: (_, { changes }) => {
+    const what = described(changes);
+    return h(
       'span',
       { class: 'bar__status' },
       h(
         'span',
         { class: 'bar__what' },
-        h('strong', {}, `${changes.length} change${changes.length === 1 ? '' : 's'} not live yet`),
-        `: ${describeChanges(changes, files).join(', ')}`,
+        what.length
+          ? [h('strong', {}, `${what.length} change${what.length === 1 ? '' : 's'} not live yet`), `: ${what.join(', ')}`]
+          : h('strong', {}, 'Changes not live yet'),
       ),
-    ),
+    );
+  },
   live: ({ lastPublish }) =>
     h(
       'span',
@@ -390,13 +397,16 @@ function watch() {
 
 async function publish() {
   flushFields();
+  // a picture uploaded but never shown (its change was held, or failed) goes no further than the Draft
+  const unused = removeUnusedPictures(draft.changedPaths());
+  if (unused(draft.state.files) !== draft.state.files) draft.change(unused);
   try {
     await draft.publish();
     toast('Publishing… the site updates in a few minutes.');
   } catch (error) {
-    if (error instanceof ApiError && error.data.error === 'clash')
+    if (isApiError(error, ERROR.CLASH))
       toast(
-        `${describeChanges(error.data.paths, draft.state.files).join(', ')} also changed on GitHub while you were editing. Ask whoever looks after the website to look before you publish.`,
+        `${described(error.data.paths).join(', ')} also changed on GitHub while you were editing. Ask whoever looks after the website to look before you publish.`,
         { error: true },
       );
     else toast(error.message, { error: true });
@@ -406,7 +416,7 @@ async function publish() {
 
 async function discard() {
   flushFields();
-  const changes = describeChanges(draft.changedPaths(), draft.state.files);
+  const changes = described(draft.changedPaths());
   const ok = await confirm(
     'Throw away your changes?',
     `Everything not yet live goes: ${changes.join(', ')}. The site stays as it is.`,

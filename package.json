@@ -13,7 +13,7 @@
     "edit": "node scripts/edit-locally.js",
     "publications": "node scripts/fetch-publications.js",
     "test": "node --test \"lib/**/*.test.js\" \"scripts/**/*.test.js\" \"test/**/*.test.js\"",
-    "test:site": "node --test \"lib/**/*.test.js\" \"scripts/**/*.test.js\" test/built-site.test.js test/edit-changes.test.js",
+    "test:site": "node --test \"lib/**/*.test.js\" \"scripts/**/*.test.js\" test/built-site.test.js test/edit-changes.test.js test/edit-draft.test.js",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
