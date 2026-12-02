@@ -3,7 +3,6 @@
 // decides what needs a sign-in. Deployed by .github/workflows/deploy.yml, which also hands it its secrets
 // (GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, SESSION_KEY) from the repository's EDITOR_… secrets.
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
   "name": "chazin-lab",
   "main": "worker/index.js",
   "compatibility_date": "2026-11-01",

@@ -90,6 +90,11 @@ export async function build({
   const started = performance.now();
   const content = readContent(contentFiles(root), { hasFile: (path) => existsSync(join(root, path)) });
 
+  // Everything that can fail on what is in the content is found before dist/ is touched: the last build stays until
+  // there is a new one.
+  const images = createImages(root);
+  await images.load([...filesUnder(root, 'content'), ...filesUnder(root, 'assets')].filter(isPictureName));
+
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(join(outDir, OUTPUT), { recursive: true });
 
@@ -116,12 +121,8 @@ export async function build({
   for (const name of [...STYLES, 'fonts']) {
     styles[name] = compactCss(linkFiles(readFileSync(join(root, 'styles', `${name}.css`), 'utf8'), { file, publicFile }));
   }
-  const scripts = Object.fromEntries(
-    SCRIPTS.map((name) => [name, readFileSync(join(root, 'browser', `${name}.js`), 'utf8').trim()]),
-  );
+  const scripts = Object.fromEntries(SCRIPTS.map((name) => [name, file(`browser/${name}.js`)]));
 
-  const images = createImages(root);
-  await images.load([...filesUnder(root, 'content'), ...filesUnder(root, 'assets')].filter(isPictureName));
   const assets = { picture: images.picture, file, publicFile };
 
   const pages = renderSite(content, { assets, styles, scripts });

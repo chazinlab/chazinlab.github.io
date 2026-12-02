@@ -138,7 +138,7 @@ test("changing a member's name and bio shows on the page at once and is kept in 
   await page.locator('.panel .field', { hasText: 'Bio' }).locator('textarea').fill('Joshua studies **RPA**.');
   await saved();
   const card = frame().locator('[data-edit="member:joshua-huang"]');
-  assert.equal((await card.locator('h3').textContent()).trim(), 'Joshua J. Huang');
+  assert.equal((await card.locator('h2').textContent()).trim(), 'Joshua J. Huang');
   assert.equal(await card.locator('.bio strong').textContent(), 'RPA');
   assert.match(
     draftFile('content/people/current/joshua-huang.md'),
@@ -326,4 +326,64 @@ test('on a phone, the panel sits between the page and the bar, and nothing overl
   assert.ok(barBox.y + barBox.height <= 845, 'the bar is on screen');
   assert.equal(await page.locator('#bar .bar__pages').isVisible(), false);
   assert.deepEqual(page.errors, []);
+});
+
+test('the public pages run under their security headers with nothing blocked, and the search still works', async () => {
+  const head = await fetch(`${editor.url}/people/`);
+  assert.match(head.headers.get('content-security-policy'), /script-src 'self'; /);
+  assert.equal(head.headers.get('x-content-type-options'), 'nosniff');
+  const font = (await (await fetch(`${editor.url}/publications/`)).text()).match(/\/assets\/[^"')]+\.woff2/)?.[0];
+  assert.match((await fetch(`${editor.url}${font}`)).headers.get('cache-control'), /immutable/);
+  assert.equal((await fetch(`${editor.url}/_headers`)).status, 404);
+
+  const visitor = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const errors = [];
+  visitor.on('pageerror', (error) => errors.push(error.message));
+  visitor.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+  for (const path of ['/', '/research/', '/people/', '/contact/', '/publications/']) {
+    await visitor.goto(`${editor.url}${path}`);
+    await visitor.locator('main').waitFor();
+  }
+  await visitor.goto(`${editor.url}/publications/`);
+  const items = visitor.locator('[data-search]');
+  const total = await items.count();
+  await visitor.locator('#pub-search').fill('calprotectin zinc');
+  await visitor.waitForFunction((all) => document.querySelectorAll('[data-search]:not([hidden])').length < all, total);
+  await visitor.waitForFunction(() => /matching publication/.test(document.querySelector('#pub-status').textContent));
+  assert.deepEqual(errors, []);
+  // a page that is not there answers 404 with the same headers (the browser logs that failed load itself)
+  const missing = await fetch(`${editor.url}/no-such-page/`);
+  assert.equal(missing.status, 404);
+  assert.match(missing.headers.get('content-security-policy'), /default-src 'self'/);
+  await visitor.close();
+});
+
+test('the Editor keeps its own, stricter policy', async () => {
+  const response = await fetch(`${editor.url}/edit/app.js`);
+  const policy = response.headers.get('content-security-policy');
+  assert.match(policy, /script-src 'self' 'wasm-unsafe-eval'/);
+  assert.equal(response.headers.get('cache-control'), 'no-cache');
+});
+
+test('on the public pages the keyboard is always visible, and the search announces its result when typing pauses', async () => {
+  const visitor = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await visitor.goto(`${editor.url}/`);
+  const focusedOutline = () =>
+    visitor.evaluate(() => {
+      const style = getComputedStyle(document.activeElement);
+      return { style: style.outlineStyle, width: parseFloat(style.outlineWidth), tag: document.activeElement.tagName };
+    });
+  for (let tab = 0; tab < 4; tab++) {
+    await visitor.keyboard.press('Tab');
+    const { style, width, tag } = await focusedOutline();
+    assert.ok(style !== 'none' && width > 0, `tab stop ${tab + 1} (${tag}) shows no outline`);
+  }
+  await visitor.close();
+
+  const search = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await search.goto(`${editor.url}/publications/`);
+  await search.locator('#pub-search').fill('calprotectin');
+  assert.equal(await search.locator('#pub-status').textContent(), '', 'announced before typing paused');
+  await search.waitForFunction(() => /matching publication/.test(document.querySelector('#pub-status').textContent));
+  await search.close();
 });

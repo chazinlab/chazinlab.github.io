@@ -20,7 +20,10 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
 }
 
+/* One link, named for the theme; its ::after covers the card, so the whole card is clickable and a link in the
+   summary (above it) still works. */
 .theme-card {
+  position: relative;
   display: block;
   padding: var(--space-4) var(--space-3);
   border: 1px solid var(--rule);
@@ -30,9 +33,35 @@
   transition: border-color 0.15s;
 }
 
-.theme-card:hover {
+.theme-card:hover,
+.theme-card:has(.theme-link:focus-visible) {
   border-color: var(--link);
   color: var(--text);
+}
+
+.theme-card:has(.theme-link:focus-visible) {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.theme-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.theme-link:focus-visible {
+  outline: none;
+}
+
+.theme-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.theme-card a:not(.theme-link) {
+  position: relative;
+  z-index: 1;
 }
 
 .theme-card .more {

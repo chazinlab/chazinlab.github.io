@@ -5,6 +5,7 @@ const status = document.querySelector('#pub-status');
 const items = [...document.querySelectorAll('[data-search]')];
 const groups = [...document.querySelectorAll('.year-group')];
 
+let announcing;
 search.hidden = false;
 input.addEventListener('input', () => {
   const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -16,5 +17,9 @@ input.addEventListener('input', () => {
   for (const group of groups) {
     group.hidden = !group.querySelector('[data-search]:not([hidden])');
   }
-  status.textContent = words.length ? `${shown} matching publication${shown === 1 ? '' : 's'}` : '';
+  // said when typing pauses, not at every key: a screen reader would read out each count in turn
+  clearTimeout(announcing);
+  announcing = setTimeout(() => {
+    status.textContent = words.length ? `${shown} matching publication${shown === 1 ? '' : 's'}` : '';
+  }, 300);
 });

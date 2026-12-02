@@ -51,6 +51,29 @@ export function goesToWorker(pathname, workerFirst) {
 }
 
 /**
+ * The rules of a _headers file, as Cloudflare reads it: a path (`*` stands for any text) on a line of its own, then the
+ * headers for every address that matches it, indented. An address matching several rules gets the headers of each.
+ */
+export function headerRules(text) {
+  const rules = [];
+  for (const line of text.split('\n')) {
+    if (!line.trim() || line.trimStart().startsWith('#')) continue;
+    if (!/^\s/.test(line)) {
+      const pattern = line
+        .trim()
+        .split('*')
+        .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
+        .join('.*');
+      rules.push({ match: new RegExp(`^${pattern}$`), headers: [] });
+    } else {
+      const colon = line.indexOf(':');
+      rules.at(-1).headers.push([line.slice(0, colon).trim(), line.slice(colon + 1).trim()]);
+    }
+  }
+  return rules;
+}
+
+/**
  * The built site and its Editor (dist/), answered the way Cloudflare's static files are. With tidy addresses (any
  * html_handling but "none"), a folder's index.html is answered with a redirect to the folder (/edit/index.html →
  * /edit/), the folder with its index.html, and a folder named without its slash with a redirect to it. With
@@ -60,24 +83,29 @@ function assets(dir, { htmlHandling, notFound }) {
   const tidy = htmlHandling !== 'none';
   const fileAt = (pathname) => {
     const file = path.join(dir, decodeURIComponent(pathname));
-    return file.startsWith(dir) && fs.existsSync(file) && fs.statSync(file).isFile() ? file : null;
+    return file.startsWith(dir + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile() ? file : null;
   };
-  const serve = (file, status = 200) =>
-    new Response(fs.readFileSync(file), {
-      status,
-      headers: { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' },
-    });
+  // _headers is read by Cloudflare, never served
+  const rules = fileAt('/_headers') ? headerRules(fs.readFileSync(fileAt('/_headers'), 'utf8')) : [];
+  const serve = (file, status = 200, pathname = '') => {
+    const headers = new Headers({ 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' });
+    for (const rule of rules)
+      if (rule.match.test(pathname)) for (const [name, value] of rule.headers) headers.append(name, value);
+    return new Response(fs.readFileSync(file), { status, headers });
+  };
   return {
     async fetch(request) {
       const { pathname } = new URL(request.url);
+      if (pathname === '/_headers') return new Response('Not found', { status: 404 });
       if (tidy && pathname.endsWith('/index.html'))
         return new Response(null, { status: 307, headers: { location: pathname.slice(0, -'index.html'.length) } });
-      if (tidy && pathname.endsWith('/') && fileAt(`${pathname}index.html`)) return serve(fileAt(`${pathname}index.html`));
+      if (tidy && pathname.endsWith('/') && fileAt(`${pathname}index.html`))
+        return serve(fileAt(`${pathname}index.html`), 200, pathname);
       if (tidy && !path.extname(pathname) && fileAt(`${pathname}/index.html`))
         return new Response(null, { status: 307, headers: { location: `${pathname}/` } });
       const file = fileAt(pathname);
-      if (file) return serve(file);
-      if (notFound === '404-page' && fileAt('/404.html')) return serve(fileAt('/404.html'), 404);
+      if (file) return serve(file, 200, pathname);
+      if (notFound === '404-page' && fileAt('/404.html')) return serve(fileAt('/404.html'), 404, pathname);
       return new Response('Not found', { status: 404 });
     },
   };
