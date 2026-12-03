@@ -12,7 +12,7 @@
  */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
-import { copyFile, writeFile } from 'node:fs/promises';
+import { copyFile, rename, writeFile } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
 import { basename, extname, join } from 'node:path';
 import sharp from 'sharp';
@@ -30,13 +30,19 @@ export const OUTPUT = 'assets';
 export function createImages(root, { cacheDir = join(root, '.cache/images') } = {}) {
   /** Every copy asked for: its name → what it is made from. */
   const asked = new Map();
+  let writes = 0;
   /** Each picture's bytes and upright size, read once. */
   const pictures = new Map();
 
   async function load(path) {
     if (pictures.has(path)) return;
     const bytes = readFileSync(join(root, path));
-    const metadata = await sharp(bytes).metadata();
+    let metadata;
+    try {
+      metadata = await sharp(bytes).metadata();
+    } catch (error) {
+      throw new Error(`${path} is not a picture that can be read (${error.message})`);
+    }
     const { width, height } = metadata.autoOrient ?? metadata;
     pictures.set(path, { bytes, width, height, hash: createHash('sha256').update(bytes).digest('hex') });
   }
@@ -95,7 +101,10 @@ export function createImages(root, { cacheDir = join(root, '.cache/images') } = 
       const workers = Array.from({ length: Math.max(1, Math.floor(availableParallelism() / 2)) }, async () => {
         for (let next = queue.shift(); next; next = queue.shift()) {
           const [name, { path, copy }] = next;
-          await writeFile(join(cacheDir, name), await makeCopy(pictures.get(path).bytes, copy));
+          // written under another name and moved into place, so a build running at the same time never copies half a file
+          const temporary = join(cacheDir, `${name}.${process.pid}.${++writes}.tmp`);
+          await writeFile(temporary, await makeCopy(pictures.get(path).bytes, copy));
+          await rename(temporary, join(cacheDir, name));
         }
       });
       await Promise.all(workers);

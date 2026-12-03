@@ -65,7 +65,8 @@ test('the Publications page lists every publication, with its search', () => {
   const text = html('publications/index.html');
   assert.equal(text.match(/<li data-search=/g).length, count);
   assert.match(text, new RegExp(`<p class="lede">${count} publications, updated automatically from PubMed\\.</p>`));
-  assert.match(text, /<script type="module">[^<]*#pub-search/);
+  const script = text.match(/<script type="module" src="([^"]+)"/)?.[1];
+  assert.match(readFileSync(join(outDir, script), 'utf8'), /#pub-search/);
 });
 
 test('site icons keep their names, with a fingerprint of their contents so browsers fetch a new one', () => {
@@ -86,4 +87,76 @@ test("the Editor is built beside the site, asking for the site's own fonts and i
     }
   }
   assert.deepEqual(missing, []);
+});
+
+test('no page runs script written into it, so a CSP can forbid inline script', () => {
+  for (const page of pages) {
+    const text = html(page.file);
+    assert.doesNotMatch(text, /<script(?![^>]*\ssrc=)/i, `${page.file} has an inline script`);
+    assert.doesNotMatch(text, /\son[a-z]+=/i, `${page.file} has an event handler`);
+  }
+  const search = html('publications/index.html').match(
+    /<script type="module" src="(\/assets\/publications-search\.[0-9a-f]+\.js)"><\/script>/,
+  );
+  assert.ok(search, 'the search script is a fingerprinted file');
+  assert.ok(existsSync(join(outDir, search[1])), 'and it was built');
+});
+
+test('the site is served with security headers, and its fingerprinted files are cached for good', () => {
+  const rules = html('_headers');
+  for (const header of [
+    "Content-Security-Policy: default-src 'self'",
+    "script-src 'self'",
+    "frame-ancestors 'self'",
+    "object-src 'none'",
+    'X-Content-Type-Options: nosniff',
+    'Referrer-Policy: strict-origin-when-cross-origin',
+    'Strict-Transport-Security: max-age=31536000',
+  ])
+    assert.ok(rules.includes(header), header);
+  assert.match(rules, /\/assets\/\*\n\s+Cache-Control: public, max-age=31536000, immutable/);
+});
+
+const textOf = (markup) =>
+  markup
+    .replace(/<[^>]*>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+test('every page has one h1 and no heading skips a level', () => {
+  for (const page of pages) {
+    const levels = [...html(page.file).matchAll(/<h([1-6])[\s>]/g)].map((match) => Number(match[1]));
+    assert.equal(levels.filter((level) => level === 1).length, 1, `${page.file} h1s`);
+    levels.forEach((level, i) =>
+      assert.ok(level <= (levels[i - 1] ?? 0) + 1, `${page.file}: h${level} follows h${levels[i - 1]}`),
+    );
+  }
+});
+
+test('every picture has an alt, and a headshot beside its name says nothing twice', () => {
+  for (const page of pages) {
+    for (const [tag] of html(page.file).matchAll(/<img\b[^>]*>/g))
+      assert.match(tag, /\salt="/, `${page.file}: ${tag.slice(0, 80)}`);
+  }
+  const headshots = [...html('people/index.html').matchAll(/<article class="person"[^>]*><img\b[^>]*>/g)];
+  assert.ok(headshots.length > 0);
+  for (const [tag] of headshots) assert.match(tag, /\salt=""/, tag.slice(0, 120));
+});
+
+test('a theme on the home page is one link named for the theme, not for everything in its card', () => {
+  const names = [...html('research/index.html').matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map((match) => match[1].trim());
+  const links = [...html('index.html').matchAll(/<a\b[^>]*href="\/research\/#[^"]*"[^>]*>(.*?)<\/a>/gs)].map((match) =>
+    textOf(match[1]),
+  );
+  assert.ok(links.length > 0);
+  for (const link of links) assert.ok(names.includes(link), `link text is "${link.slice(0, 60)}…"`);
+});
+
+test('no link holds another link', () => {
+  for (const page of pages) assert.doesNotMatch(html(page.file), /<a\b(?:(?!<\/a>).)*<a\b/s, page.file);
+});
+
+test('the site shows where the keyboard is, on the black header as on the page', () => {
+  const css = readFileSync(new URL('../styles/global.css', import.meta.url), 'utf8');
+  assert.match(css, /:focus-visible\s*{[^}]*outline:\s*2px solid var\(--link\)/);
 });

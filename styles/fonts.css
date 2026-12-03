@@ -131,7 +131,7 @@
 }
 
 @font-face {
-  font-family: 'Montserrat fallback: Arial Bold';
+  font-family: 'Montserrat fallback: Arial';
   src: local('Arial Bold');
   font-display: swap;
   font-weight: 700;
@@ -179,7 +179,7 @@
 }
 
 @font-face {
-  font-family: 'Montserrat fallback: Arial Bold';
+  font-family: 'Montserrat fallback: Arial';
   src: local('Arial Bold');
   font-display: swap;
   font-weight: 700;
@@ -191,5 +191,5 @@
 }
 
 :root {
-  --font-sans: Montserrat, 'Montserrat fallback: Arial', 'Montserrat fallback: Arial Bold', sans-serif;
+  --font-sans: Montserrat, 'Montserrat fallback: Arial', sans-serif;
 }

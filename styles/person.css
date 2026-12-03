@@ -24,8 +24,10 @@
   font-weight: 600;
 }
 
-.person h3 {
+.person h2 {
   margin-bottom: 0.15rem;
+  font-size: 1.2rem; /* the size and spacing they had as h3, now the page's second level */
+  letter-spacing: normal;
 }
 
 .person .role {

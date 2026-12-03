@@ -8,7 +8,7 @@
 import { watch } from 'node:fs';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { extname, join } from 'node:path';
+import { extname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { escape } from '../lib/html.js';
 import { build } from './build.js';
@@ -65,8 +65,14 @@ function scheduleRebuild() {
 }
 
 function fileFor(pathname) {
-  const file = join(outDir, decodeURIComponent(pathname));
-  if (!file.startsWith(outDir)) return null;
+  let file;
+  try {
+    file = join(outDir, decodeURIComponent(pathname));
+  } catch {
+    return null; // not a valid address (/%E0): no such page
+  }
+  // inside the built site, not beside it (.cache/dev-other starts with .cache/dev)
+  if (file !== outDir && !file.startsWith(outDir + sep)) return null;
   if (existsSync(file) && statSync(file).isDirectory()) return join(file, 'index.html');
   if (!existsSync(file) && existsSync(join(file, 'index.html'))) return join(file, 'index.html');
   return existsSync(file) ? file : null;

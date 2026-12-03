@@ -64,7 +64,7 @@ jobs:
             const all = id && secret && key;
             process.stdout.write(JSON.stringify(all ? { GITHUB_CLIENT_ID: id, GITHUB_CLIENT_SECRET: secret, SESSION_KEY: key } : {}));
           ' > "$secrets")
-          npx --yes wrangler@4.162.0 deploy --secrets-file "$secrets"
+          npx --yes wrangler@4.170.0 deploy --secrets-file "$secrets"
       - run: node scripts/build-forwarding.js
       - uses: actions/upload-pages-artifact@v5
         with:

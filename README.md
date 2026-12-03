@@ -9,7 +9,7 @@ The website of the Chazin Lab, Departments of Biochemistry and Chemistry, Vander
 
 ## Developing
 
-Requires Node 22.23 or later.
+Requires Node 22.23.4 or later.
 
 | Command | What it does |
 |---|---|
@@ -57,7 +57,8 @@ edit/                     The Editor in the browser: the page drawn from the Dra
 worker/                   The Worker's code, which only the Editor's addresses reach: sign-in, and the Draft, Publish and Undo on GitHub
 browser/                  JavaScript that runs on the pages (the publication search)
 assets/                   Logos and fonts
-public/                   Site icons and the link-preview image, published as they are
+public/                   Site icons and the link-preview image, published as they are; _headers, the security headers and
+                          caching rules Cloudflare sends with the site's own pages and files
 scripts/                  The build (the site and the Editor), the forwarding pages for the old address, the local servers
                           and the PubMed fetcher
 test/                     Tests of the built site, the forwarding pages, the Editor's Worker, and the Editor in Chrome
@@ -73,6 +74,16 @@ The site and the Editor are one Cloudflare Worker, `chazin-lab`, at the address 
 `.github/workflows/deploy.yml` (*Deploy*) runs on every push to `main` (each Publish from the Editor is one), after the monthly publication refresh, and on demand from the Actions tab. It runs the site's tests, builds the site and the Editor, and deploys the Worker. Then it publishes the old address, chazinlab.github.io, on GitHub Pages: a page for each page of the site that sends visitors on to the same page at the new address (`scripts/build-forwarding.js`).
 
 If a deploy fails, the site keeps its last good version. The Actions tab shows which step failed and why.
+
+### Rolling back
+
+Pick by what is wrong:
+
+- **A Publish from the Editor made the content wrong:** press *Undo publish* in the Editor (HOW_TO_UPDATE.md), or fix it and Publish again.
+- **A change to the code or a setting broke the site:** the fastest way back is Cloudflare, *Workers & Pages → chazin-lab → Deployments*, find the last good version and choose *Rollback*. That takes effect at once, without a build. Then put the repository right so the next deploy does not bring the problem back: on GitHub, open the pull request that was merged and press *Revert*, and merge the pull request it makes (which deploys the old code again).
+- **Without the dashboard:** `git revert -m 1 <the merge commit>` on `main` and push; *Deploy* publishes the old code in about two minutes. (`npx wrangler@4.170.0 rollback` does the same as the dashboard, given `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.)
+
+After any rollback, check the site and its Editor at the addresses above.
 
 ## The Editor
 

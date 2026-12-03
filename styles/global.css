@@ -68,6 +68,11 @@ p {
   max-width: var(--measure);
 }
 
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
 a {
   color: var(--link);
   text-decoration-thickness: 1px;
