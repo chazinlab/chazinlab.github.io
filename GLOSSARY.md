@@ -12,6 +12,10 @@ _Avoid_: Area, topic, focus, program
 A specific line of research within a theme, shown with a representative figure and a short description.
 _Avoid_: Study, research item
 
+**Gallery**:
+The pictures at the top of the home page, usually the lab's structures, shown one at a time and changing every few seconds. Each picture with its caption is a slide.
+_Avoid_: Carousel, slideshow, home figure, hero image
+
 ## People
 
 **Member**:

@@ -4,7 +4,7 @@ The website of the Chazin Lab, Departments of Biochemistry and Chemistry, Vander
 
 - **Lab members updating content:** see [HOW_TO_UPDATE.md](HOW_TO_UPDATE.md).
 - **Taking over the site:** see [Handing the site over](#handing-the-site-over).
-- **Vocabulary** (Theme, Project, Member, Role, Alumnus, Key paper, Featured paper, Editor, Draft, Publish): see [GLOSSARY.md](GLOSSARY.md).
+- **Vocabulary** (Theme, Project, Gallery, Member, Role, Alumnus, Key paper, Featured paper, Editor, Draft, Publish): see [GLOSSARY.md](GLOSSARY.md).
 - **Decisions and why:** [docs/adr/](docs/adr/).
 
 ## Developing
@@ -39,7 +39,7 @@ content/                  All editable content; the only folder editors touch
   people/current/         One file per current member (photos in current/photos/)
   people/alumni.yaml      Every former member, in one list
   people/roles.yaml       The roles a member can have, in People-page order
-  pages/home.md           Mission, home figure, featured papers
+  pages/home.md           Mission, the gallery's slides, featured papers
   pages/contact.md        Address, email, directions, "Joining the lab"
 data/publications.json    Generated from PubMed: don't edit by hand
 lib/

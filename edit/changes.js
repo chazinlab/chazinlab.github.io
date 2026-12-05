@@ -9,7 +9,17 @@
  * with every comment and the rest of the file as it was.
  */
 import { isMap, parse as parseYaml } from 'yaml';
-import { FILES, FOLDERS, KINDS, idOf, isItemFile, itemFile, kindOfFile, picturePath } from '../lib/content.js';
+import {
+  FILES,
+  FOLDERS,
+  KINDS,
+  idOf,
+  isItemFile,
+  itemFile,
+  kindOfFile,
+  pictureSettingsOf,
+  picturePath,
+} from '../lib/content.js';
 import {
   editMarkdown,
   editYaml,
@@ -104,12 +114,9 @@ export function pictureSetting(fromFile, picturePath) {
 export function picturesInUse(files) {
   const used = new Set();
   for (const path of Object.keys(files)) {
-    const pictures = KINDS[kindOfFile(path)?.kind]?.pictures ?? [];
-    const data = pictures.length ? settingsOf(files, path) : null;
-    for (const key of pictures) {
-      const picture = picturePath(path, data?.[key]);
-      if (picture) used.add(picture);
-    }
+    const kind = kindOfFile(path)?.kind;
+    if (!kind) continue;
+    for (const setting of pictureSettingsOf(kind, settingsOf(files, path))) used.add(picturePath(path, setting));
   }
   return used;
 }
@@ -400,11 +407,52 @@ export const removeProject = (id) => (files) => {
 /** Writes the mission (the text of content/pages/home.md). */
 export const setMission = (text) => markdown(FILES.home, { body: text });
 
-/** Sets the home figure's caption. */
-export const setHomeCaption = (caption) => markdown(FILES.home, { settings: { caption } });
+/** The slides of the home page's gallery as written, each { image, caption } (image as its setting, ./x.jpg). */
+export function slidesOf(files) {
+  const gallery = settingsOf(files, FILES.home)?.gallery;
+  return Array.isArray(gallery)
+    ? gallery.map((slide) => ({ image: String(slide?.image ?? ''), caption: String(slide?.caption ?? '') }))
+    : [];
+}
 
-/** Sets the home figure to the picture at `path`, or none. */
-export const setHomeFigure = (path) => setPicture(FILES.home, 'figure', path);
+/**
+ * Writes the gallery as `edit(slides)` leaves a copy of its slides, removing any picture no slide (nor anything
+ * else) shows any more. A slide's own settings are written image first, then caption, as content/pages/home.md has.
+ */
+const editSlides = (edit) => (files) => {
+  const before = slidesOf(files);
+  const after = edit(before.map((slide) => ({ ...slide })));
+  const next = markdown(FILES.home, {
+    settings: { gallery: after.map(({ image, caption }) => (image ? { image, caption } : { caption })) },
+  })(files);
+  return withoutUnused(
+    next,
+    before.map((slide) => picturePath(FILES.home, slide.image)),
+  );
+};
+
+/** Adds a slide showing the picture at `path`, at the end of the gallery, its caption still to write. */
+export const addSlide = (path) =>
+  editSlides((slides) => [...slides, { image: pictureSetting(FILES.home, path), caption: '' }]);
+
+/** Shows the picture at `path` on the slide at `i` instead of the one it showed. */
+export const setSlidePicture = (i, path) =>
+  editSlides((slides) => (slides[i] && (slides[i].image = pictureSetting(FILES.home, path)), slides));
+
+/** Sets the caption of the slide at `i`. */
+export const setSlideCaption = (i, caption) => editSlides((slides) => (slides[i] && (slides[i].caption = caption), slides));
+
+/** Takes the slide at `i` out of the gallery. */
+export const removeSlide = (i) => editSlides((slides) => slides.filter((_, at) => at !== i));
+
+/** Moves the slide at `i` `by` places (−1 earlier, 1 later); nothing past either end. */
+export const moveSlide = (i, by) =>
+  editSlides((slides) => {
+    const to = i + by;
+    if (!slides[i] || to < 0 || to >= slides.length) return slides;
+    slides.splice(to, 0, ...slides.splice(i, 1));
+    return slides;
+  });
 
 /** Sets the featured papers (PMIDs, in order); none shows the most recent instead. */
 export const setFeatured = (pmids) => markdown(FILES.home, { settings: { featuredPapers: asPmids(pmids) } });

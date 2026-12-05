@@ -55,11 +55,11 @@ export function createAssets() {
   };
 }
 
-/** Every picture the content shows, as paths under the site: the logos, the home figure, figures and photos. */
+/** Every picture the content shows, as paths under the site: the logos, the home page's gallery, figures and photos. */
 export function picturesOf(content) {
   return [
     ...Object.values(LOGOS),
-    content.home.figure,
+    ...content.home.gallery.map((slide) => slide.image),
     ...content.projects.map((project) => project.figure),
     ...content.members.map((member) => member.photo),
   ].filter(Boolean);

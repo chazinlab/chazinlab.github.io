@@ -1,0 +1,115 @@
+/* Figures shown one at a time in the same place: the home page's gallery (gallery() in lib/render/components.js,
+   moved along by browser/gallery.js). Every slide sits in the one grid cell, so the gallery is as tall as its tallest
+   slide and nothing below it moves as they change. */
+.gallery__slides {
+  display: grid;
+}
+
+/* Each picture centred in the space the tallest one sets, its caption along the bottom, the same for every slide. */
+.gallery__slide {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.8s ease,
+    visibility 0.8s;
+}
+
+.gallery__slide.is-current {
+  opacity: 1;
+  visibility: visible;
+}
+
+.gallery__slide img {
+  margin-inline: auto;
+}
+
+.gallery figcaption {
+  text-align: center;
+}
+
+.gallery__controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.gallery__controls[hidden] {
+  display: none;
+}
+
+.gallery__controls button {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* Each dot is a 0.6rem mark inside a button large enough to tap. */
+.gallery__dot {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.gallery__dot::before {
+  content: '';
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  transition: background-color 0.2s;
+}
+
+.gallery__dot[aria-current='true']::before {
+  background: currentColor;
+}
+
+.gallery__controls button:hover,
+.gallery__dot[aria-current='true'] {
+  color: var(--link);
+}
+
+/* Pause: two bars; play: a triangle. Drawn in CSS so they take the colour of the button. */
+.gallery__pause {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: var(--space-1);
+}
+
+.gallery__pause::before {
+  content: '';
+  width: 0.55rem;
+  height: 0.65rem;
+  border-inline: 0.18rem solid currentColor;
+}
+
+.gallery__pause[data-paused]::before {
+  width: 0;
+  height: 0;
+  border-block: 0.35rem solid transparent;
+  border-inline: 0.6rem solid currentColor;
+  border-inline-end: 0;
+  margin-left: 0.15rem;
+}
+
+.gallery__controls button:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery__slide,
+  .gallery__dot::before {
+    transition: none;
+  }
+}

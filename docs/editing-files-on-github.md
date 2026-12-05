@@ -62,8 +62,18 @@ Open `content/people/alumni.yaml`, find their name, and change the `now` line be
 ### Edit or add a research theme
 Themes live in `content/themes/`, one file per theme. Change `name` or the summary text below the `---`. To add a theme, copy an existing theme file and give it a new file name (for example `metal-homeostasis.md`). Projects then use that file name as their `theme`. `order` sets the theme's position on the Home and Research pages.
 
-### Change the home page text or figure
-Edit `content/pages/home.md`. The sentence below the `---` is the mission statement. To add the figure, upload the image to `content/pages/` and set `figure: ./your-image.png`. Always keep a `caption` that describes the image. See [Image sizes](#image-sizes) before uploading.
+### Change the home page text or gallery
+Edit `content/pages/home.md`. The sentence below the `---` is the mission statement. The `gallery` lists the pictures shown at the top of the page, one at a time and in that order. To add one, upload the image to `content/pages/` and add a slide with an `image` and a `caption` that describes it:
+
+```yaml
+gallery:
+  - image: ./radx-structure.jpg
+    caption: 'Cryo-EM structure of the RADX trimer bound to single-stranded DNA.'
+  - image: ./your-image.png
+    caption: 'What the picture shows.'
+```
+
+See [Image sizes](#image-sizes) before uploading.
 
 ### Feature papers on the home page
 In `content/pages/home.md`, list PubMed IDs: `featuredPapers: [38500596, 38466836]`. Leave it as `[]` to show the five most recent papers instead.
@@ -80,7 +90,7 @@ Edit `content/site.yaml`. `name` and `affiliation` appear at the top of the home
 The website shrinks every image for visitors automatically, but the file you upload is kept in the project's history forever, so please don't upload straight from a camera or phone.
 
 - **Headshots:** about 800 x 1000 pixels (upright), and no smaller than 400 x 500. Under 500 KB.
-- **Figures and the home page photo:** about 1600 pixels wide. Under 1 MB.
+- **Figures and the home page gallery:** about 1600 pixels wide. Under 1 MB. A gallery picture on a white background blends into the page.
 - Use `.jpg` for photos and `.png` for diagrams with text or sharp lines.
 
 To shrink an image on a Mac, open it in Preview, choose **Tools > Adjust Size…**, set the width or height, and save. On Windows, open it in Photos and choose **Resize image**.

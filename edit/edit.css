@@ -273,6 +273,7 @@ a:focus-visible {
 }
 
 .picture {
+  position: relative;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -282,7 +283,11 @@ a:focus-visible {
   font-size: 0.8125rem;
 }
 
+/* Filling the box exactly: a height of 100% would not hold inside the grid, so a picture taller than the box would
+   overflow it and be cut off instead of fitting. */
 .picture img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
 }
@@ -306,7 +311,36 @@ a:focus-visible {
   object-fit: contain;
 }
 
-/* ---------- lists in panels: papers, roles ---------- */
+/* ---------- lists in panels: papers, roles, slides ---------- */
+
+/* A slide of the home page's gallery: its number and buttons, then its picture and caption. */
+.slides {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.slides__slide {
+  padding: 0.6rem 0.7rem 0.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #ffffff;
+}
+
+.slides__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+}
+
+.slides__head h3 {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
 
 .papers,
 .roles {
