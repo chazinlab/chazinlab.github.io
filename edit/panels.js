@@ -107,8 +107,14 @@ const removeButton = (question, consequence, removal, ctx) =>
 /**
  * A picture field: the picture as it is, and buttons to choose another (made ready in the browser, edit/pictures.js,
  * and saved into the Draft at once) or to have none. `set(path)` makes the change that shows the picture at `path`.
+ * Without `removable`, there is no button for none; without `preview`, no picture is shown, only the button.
+ * `chosen()`, when given, is called once a picture is in, instead of showing it here (to draw the panel again).
  */
-function pictureField(label, { path, folder, stem, kind, hint, set }, ctx) {
+function pictureField(
+  label,
+  { path, folder, stem, kind, hint, set, removable = true, preview: previewed = true, chosen },
+  ctx,
+) {
   const input = h('input', { type: 'file', accept: ACCEPT, hidden: true });
   const status = h('p', { class: 'field__hint', role: 'status' }, hint ?? '');
   const preview = h(
@@ -127,6 +133,7 @@ function pictureField(label, { path, folder, stem, kind, hint, set }, ctx) {
       status.textContent = 'Uploading…';
       const saved = await ctx.draft.upload(ready.blob, `${folder}${change.fileNameOf(stem)}.${ready.extension}`);
       ctx.draft.change((files) => set(saved.path)(change.addPicture(saved.path, saved.sha)(files)));
+      if (chosen) return chosen();
       preview.replaceChildren(h('img', { src: pictureUrl(ctx.draft.state.files, saved.path), alt: '' }));
       status.textContent = hint ?? '';
       choose.textContent = 'Choose another…';
@@ -142,12 +149,12 @@ function pictureField(label, { path, folder, stem, kind, hint, set }, ctx) {
     'div',
     { class: 'field' },
     h('span', { class: 'field__label' }, label),
-    preview,
+    previewed && preview,
     h(
       'div',
       { class: 'field__buttons' },
       choose,
-      path && button('Remove', () => ctx.draft.change(set(null)), 'quiet'),
+      path && removable && button('Remove', () => ctx.draft.change(set(null)), 'quiet'),
       input,
     ),
     status,
@@ -521,7 +528,7 @@ function projectPanel(id, ctx) {
   };
 }
 
-/** The home page's three panels, by the part of it clicked (home:mission, home:figure, home:featured). */
+/** The home page's three panels, by the part of it clicked (home:mission, home:gallery, home:featured). */
 const homePanels = {
   mission: (ctx) => ({
     title: 'Mission',
@@ -533,26 +540,71 @@ const homePanels = {
     ],
   }),
 
-  figure(ctx) {
-    const data = change.settingsOf(ctx.draft.state.files, FILES.home) ?? {};
+  gallery(ctx) {
+    const slides = change.slidesOf(ctx.draft.state.files);
+    // a change to the list of slides draws the panel again; a caption still being typed is saved first, so it is
+    // saved to its own slide before they move
+    const make = (slidesChange) => {
+      flushFields();
+      ctx.draft.change(slidesChange);
+      ctx.open('home:gallery');
+    };
     return {
-      title: 'Home page figure',
+      title: 'Home page gallery',
       body: [
+        h(
+          'p',
+          { class: 'field__hint' },
+          'The pictures at the top of the home page, shown one at a time in this order, each for a few seconds.',
+        ),
+        h(
+          'ol',
+          { class: 'slides' },
+          slides.map((slide, i) =>
+            h(
+              'li',
+              { class: 'slides__slide' },
+              h(
+                'div',
+                { class: 'slides__head' },
+                h('h3', {}, `Slide ${i + 1}`),
+                listButtons(`slide ${i + 1}`, i, slides.length, {
+                  move: (by) => make(change.moveSlide(i, by)),
+                  remove: () => make(change.removeSlide(i)),
+                }),
+              ),
+              pictureField(
+                'Picture',
+                {
+                  path: picturePath(FILES.home, slide.image),
+                  folder: PICTURE_FOLDERS.pages,
+                  stem: 'home-slide',
+                  kind: 'figure',
+                  removable: false,
+                  set: (path) => change.setSlidePicture(i, path),
+                },
+                ctx,
+              ),
+              typed('Caption', slide.caption, (text) => change.setSlideCaption(i, text), ctx, {
+                hint: 'Describes the picture; also read aloud by screen readers.',
+              }),
+            ),
+          ),
+        ),
         pictureField(
-          'Figure',
+          'Add a slide',
           {
-            path: picturePath(FILES.home, data.figure),
+            path: null,
             folder: PICTURE_FOLDERS.pages,
-            stem: 'home-figure',
+            stem: 'home-slide',
             kind: 'figure',
-            hint: 'The large picture on the home page: a lab photo or a figure.',
-            set: change.setHomeFigure,
+            hint: 'Choose its picture, then write its caption.',
+            preview: false,
+            set: change.addSlide,
+            chosen: () => ctx.open('home:gallery'),
           },
           ctx,
         ),
-        typed('Caption', String(data.caption ?? ''), change.setHomeCaption, ctx, {
-          hint: 'Describes the picture; also read aloud by screen readers.',
-        }),
       ],
     };
   },

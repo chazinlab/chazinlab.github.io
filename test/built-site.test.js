@@ -69,6 +69,30 @@ test('the Publications page lists every publication, with its search', () => {
   assert.match(readFileSync(join(outDir, script), 'utf8'), /#pub-search/);
 });
 
+test("the home page's gallery shows its slides in one place, the first loaded at once, with its own script", () => {
+  const home = html('index.html');
+  const gallery = home.match(/<section class="gallery"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(gallery, 'the gallery is on the home page');
+  const slides = [...gallery.matchAll(/<figure class="gallery__slide[^"]*"[\s\S]*?<\/figure>/g)].map(([slide]) => slide);
+  assert.equal(slides.length, 2);
+  // only the first is shown without the script, and only it is fetched before the rest of the page
+  assert.match(slides[0], /class="gallery__slide is-current"/);
+  assert.match(slides[0], /loading="eager"[^>]*fetchpriority="high"/);
+  assert.match(slides[1], /loading="lazy"/);
+  for (const slide of slides) {
+    // each picture is described by its caption, and keeps its shape (width and height) before it arrives
+    const [, alt] = slide.match(/alt="([^"]+)"/);
+    assert.match(slide, new RegExp(`<figcaption>${alt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</figcaption>`));
+    assert.match(slide, /width="\d+" height="\d+"/);
+  }
+  // its buttons are there for the script to show, one per slide and one to pause
+  assert.match(gallery, /<div class="gallery__controls" hidden>/);
+  assert.equal(gallery.match(/class="gallery__dot"/g).length, 2);
+  assert.match(gallery, /class="gallery__pause" aria-label="Pause the slides"/);
+  const script = home.match(/<script type="module" src="(\/assets\/gallery\.[0-9a-f]+\.js)"><\/script>/)?.[1];
+  assert.ok(script && existsSync(join(outDir, script)), 'the gallery script is a fingerprinted file, built');
+});
+
 test('site icons keep their names, with a fingerprint of their contents so browsers fetch a new one', () => {
   const home = html('index.html');
   for (const icon of ['/favicon.ico', '/favicon.png', '/apple-touch-icon.png']) {

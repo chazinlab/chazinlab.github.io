@@ -239,6 +239,45 @@ test('featured papers are chosen from the publication list on the home page', as
   await discardAll();
 });
 
+test("the home page's gallery: a slide is added with its picture and caption, moved first, and another removed", async () => {
+  await open('/');
+  const gallery = frame().locator('[data-edit="home:gallery"]');
+  await gallery.click();
+  assert.equal(await page.locator('#panel-title').textContent(), 'Home page gallery');
+  assert.equal(await page.locator('.slides__slide').count(), 2);
+
+  // a new slide: its picture is chosen, then the panel shows it last, its caption still to write
+  const picture = await sharp({ create: { width: 1200, height: 800, channels: 3, background: '#ffffff' } })
+    .jpeg()
+    .toBuffer();
+  await page
+    .locator('.panel .field', { hasText: 'Add a slide' })
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'structure.jpg', mimeType: 'image/jpeg', buffer: picture });
+  await page.locator('.slides__slide').nth(2).waitFor();
+  await page.locator('.slides__slide').nth(2).locator('input[type=text]').fill('A new structure.');
+  await saved();
+  assert.equal(await gallery.locator('figure').count(), 3);
+
+  await page.locator('.slides__slide').nth(2).getByRole('button', { name: 'Move slide 3 up' }).click();
+  await page.locator('.slides__slide').nth(1).getByRole('button', { name: 'Move slide 2 up' }).click();
+  await page.locator('.slides__slide').nth(2).getByRole('button', { name: 'Remove slide 3' }).click();
+  await saved();
+  // the page shows the new slide first, as the script-free page does: the one it starts on
+  assert.equal((await gallery.locator('figure.is-current figcaption').textContent()).trim(), 'A new structure.');
+  assert.equal(await gallery.locator('figure').count(), 2);
+
+  const home = draftFile('content/pages/home.md');
+  assert.match(
+    home,
+    /^gallery:\n {2}- image: \.\/home-slide\.jpg\n {4}caption: A new structure\.\n {2}- image: \.\/radx-structure\.jpg\n/m,
+  );
+  assert.doesNotMatch(home, /xpa-rpa-structure/);
+  assert.equal(draftFile('content/pages/xpa-rpa-structure.jpg'), null);
+  assert.deepEqual(page.errors, []);
+  await discardAll();
+});
+
 test('a change that would break the site is named in the bar, and cannot be published', async () => {
   await open('/contact/');
   await frame().locator('[data-edit="contact"]').first().click();

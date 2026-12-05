@@ -45,6 +45,10 @@ test('every change below leaves content the build accepts', () => {
     change.moveProject('genome-maintenance-project-2', -1),
     change.setFeatured(['42925915', '42274258']),
     change.setMission('We study **proteins**.'),
+    change.addPicture('content/pages/home-slide.jpg', 'def'),
+    change.addSlide('content/pages/home-slide.jpg'),
+    change.setSlideCaption(2, 'A third structure.'),
+    change.moveSlide(2, -1),
     change.setContact('phone', ''),
     change.setContact('address', ['Line one', ' ', 'Line two ']),
   ].reduce((next, make) => make(next), site());
@@ -113,12 +117,12 @@ test('removing a member removes their photo; changing it removes the old one, un
   const swapped = change.setPhoto('joshua-huang', null)(files);
   assert.equal(swapped['content/people/current/photos/joshua-huang.jpg'], undefined);
   assert.doesNotMatch(swapped['content/people/current/joshua-huang.md'], /photo:/);
-  const shared = change.setHomeFigure('content/people/current/photos/joshua-huang.jpg')(files);
+  const shared = change.setSlidePicture(0, 'content/people/current/photos/joshua-huang.jpg')(files);
   assert.ok(
     change.isPicture(change.setPhoto('joshua-huang', null)(shared)['content/people/current/photos/joshua-huang.jpg']),
   );
-  assert.match(shared['content/pages/home.md'], /^figure: \.\.\/people\/current\/photos\/joshua-huang\.jpg$/m);
-  assert.equal(read(shared).home.figure, 'content/people/current/photos/joshua-huang.jpg');
+  assert.match(shared['content/pages/home.md'], /^ {2}- image: \.\.\/people\/current\/photos\/joshua-huang\.jpg$/m);
+  assert.equal(read(shared).home.gallery[0].image, 'content/people/current/photos/joshua-huang.jpg');
 });
 
 test('a role in use is not removed; an unused one is', () => {
@@ -234,6 +238,51 @@ test('describes what changed in words', () => {
 test('every picture the content shows is one the Editor counts as in use, so none is removed while shown', () => {
   const files = site();
   const content = read(files);
-  const shown = [content.home.figure, ...content.projects.map((p) => p.figure), ...content.members.map((m) => m.photo)];
+  const shown = [
+    ...content.home.gallery.map((slide) => slide.image),
+    ...content.projects.map((p) => p.figure),
+    ...content.members.map((m) => m.photo),
+  ];
   assert.deepEqual([...change.picturesInUse(files)].sort(), shown.filter(Boolean).sort());
+});
+
+test("the gallery's slides are added, captioned, moved and removed, and a picture no slide shows any more goes", () => {
+  const radx = 'content/pages/radx-structure.jpg';
+  const xpa = 'content/pages/xpa-rpa-structure.jpg';
+  const added = 'content/pages/home-slide.jpg';
+  const before = site();
+  assert.deepEqual(
+    read(before).home.gallery.map((slide) => slide.image),
+    [radx, xpa],
+  );
+
+  let files = change.addSlide(added)(change.addPicture(added, 'abc')(before));
+  files = change.setSlideCaption(2, 'Something: new.')(files);
+  assert.deepEqual(read(files).home.gallery[2], { image: added, caption: 'Something: new.' });
+
+  files = change.moveSlide(2, -2)(files);
+  assert.deepEqual(
+    read(files).home.gallery.map((slide) => slide.image),
+    [added, radx, xpa],
+  );
+  // nothing past either end
+  assert.deepEqual(change.slidesOf(change.moveSlide(0, -1)(files)), change.slidesOf(files));
+
+  files = change.removeSlide(1)(files);
+  assert.deepEqual(
+    read(files).home.gallery.map((slide) => slide.image),
+    [added, xpa],
+  );
+  assert.equal(files[radx], undefined);
+
+  files = change.setSlidePicture(1, radx)(change.addPicture(radx, 'again')(files));
+  assert.equal(files[xpa], undefined);
+  assert.ok(change.isPicture(files[radx]));
+
+  // the rest of the file, its notes included, stays as it was
+  const { removed } = linesChanged(before['content/pages/home.md'], files['content/pages/home.md']);
+  assert.ok(
+    removed.every((line) => line.startsWith('  ')),
+    removed.join('\n'),
+  );
 });

@@ -36,7 +36,7 @@ To make someone an owner (so they can give others access): https://github.com/or
 The Editor shows the website's own pages. You change things where they are, and see each change at once.
 
 - **Moving around:** the bar at the bottom has the pages (Home, Research, People, Publications, Contact). The links at the top of each page work too.
-- **Changing something:** click it: a member's card, a project, a theme, the mission, the home page photo, the contact details in the footer. A panel opens beside the page with everything about it. What you type shows on the page straight away.
+- **Changing something:** click it: a member's card, a project, a theme, the mission, the home page gallery, the contact details in the footer. A panel opens beside the page with everything about it. What you type shows on the page straight away.
 - **Your changes are kept as you go.** The bar says *Saving…*, then *1 change not live yet*. You can close the browser and come back later; nothing is lost. Nobody sees them on the website until you press **Publish**.
 
 ### Common tasks
@@ -47,7 +47,7 @@ The Editor shows the website's own pages. You change things where they are, and 
 - **Add a former member who was never on the site:** *+ Add a former member*, under the alumni list.
 - **Roles** (Graduate Student, Postdoctoral Fellow, …) and the order they appear in: *Roles and their order…* at the top of the People page.
 - **Research:** on the Research page, click a theme or a project to change it, *+ Add a project* under a theme, or *+ Add a research theme* at the bottom. The ↑ and ↓ buttons in a panel change the order. A project's *Key papers* are chosen from the publication list.
-- **Home page:** click the mission sentence, the large photo, or the publications list (to choose which papers are featured; with none chosen, the five most recent show).
+- **Home page:** click the mission sentence, the gallery of structures (to add, remove, reorder or caption its pictures; it shows one at a time, changing every few seconds), or the publications list (to choose which papers are featured; with none chosen, the five most recent show).
 - **Contact details** (address, phone, email, directions link, "Joining the lab"): click them on the Contact page, or in the footer of any page.
 - **Lab name, department, and the PI's name as PubMed writes it:** *Settings* in the bottom bar.
 - **Removing something:** *Remove…* at the bottom of its panel. It asks first.
@@ -97,5 +97,5 @@ If a paper by someone else with the same name ever shows up, tell whoever looks 
 
 - **A change broke something and you can't tell why:** in the Editor, *Undo publish*.
 - **The Editor itself won't open:** whoever looks after the website can change the content files directly on GitHub ([docs/editing-files-on-github.md](docs/editing-files-on-github.md)).
-- **Words used here** (Theme, Project, Member, Role, Alumnus, Key paper, Featured paper, Draft, Publish): [GLOSSARY.md](GLOSSARY.md).
+- **Words used here** (Theme, Project, Gallery, Member, Role, Alumnus, Key paper, Featured paper, Draft, Publish): [GLOSSARY.md](GLOSSARY.md).
 - **How the site is built and hosted, and taking it over:** [README.md](README.md).
