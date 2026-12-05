@@ -5,7 +5,7 @@ order: 3
 # figure: ./figures/your-figure.png
 caption: '[Placeholder]'
 keyPapers: []
-figure: ./figures/genome-maintenance-project-3-figure.jpg
+figure: ./figures/genome-maintenance-project-3-figure-2.jpg
 ---
 
 [Placeholder]
