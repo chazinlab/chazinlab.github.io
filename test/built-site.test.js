@@ -8,11 +8,17 @@ import { join } from 'node:path';
 import { NAV } from '../lib/render/layout.js';
 import { SITE_URL } from '../lib/site-url.js';
 import { build } from '../scripts/build.js';
+import { fixtureSite } from './fixture-site.js';
 
+// the site built from the fixture's content (test/fixtures/site), not the real one: lab members change that with every Publish
+const fixture = await fixtureSite();
 const outDir = mkdtempSync(join(tmpdir(), 'lab-site-'));
-const { pages } = await build({ outDir, log: () => {} });
+const { pages } = await build({ root: fixture.root, outDir, log: () => {} });
 const html = (file) => readFileSync(join(outDir, file), 'utf8');
-process.on('exit', () => rmSync(outDir, { recursive: true, force: true }));
+process.on('exit', () => {
+  rmSync(outDir, { recursive: true, force: true });
+  fixture.remove();
+});
 
 test('builds every page, each with its own title and address', () => {
   assert.deepEqual(
@@ -61,7 +67,7 @@ test('the sitemap lists every page but the one for unknown addresses; robots.txt
 });
 
 test('the Publications page lists every publication, with its search', () => {
-  const count = JSON.parse(readFileSync(new URL('../data/publications.json', import.meta.url), 'utf8')).length;
+  const count = JSON.parse(readFileSync(join(fixture.root, 'data/publications.json'), 'utf8')).length;
   const text = html('publications/index.html');
   assert.equal(text.match(/<li data-search=/g).length, count);
   assert.match(text, new RegExp(`<p class="lede">${count} publications, updated automatically from PubMed\\.</p>`));

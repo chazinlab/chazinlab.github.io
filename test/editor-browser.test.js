@@ -10,15 +10,18 @@ import { chromium } from 'playwright-core';
 import sharp from 'sharp';
 import { build } from '../scripts/build.js';
 import { copyOfRepository, signedInAs, startEditor } from './editor/local-editor.js';
+import { fixtureSite } from './fixture-site.js';
 
 const root = new URL('..', import.meta.url).pathname;
-let scratch, editor, browser, page;
+// the Editor works on the fixture site (test/fixtures/site), not the real content, which lab members change with every Publish
+let scratch, site, editor, browser, page;
 
 before(async () => {
   scratch = mkdtempSync(join(tmpdir(), 'lab-editor-test-'));
   const siteDir = join(scratch, 'dist');
-  await build({ root, outDir: siteDir, minify: false, log: () => {} });
-  editor = await startEditor({ siteDir, repoDir: copyOfRepository(root, scratch) });
+  site = await fixtureSite(scratch);
+  await build({ root: site.root, outDir: siteDir, minify: false, log: () => {} });
+  editor = await startEditor({ siteDir, repoDir: copyOfRepository(site.root, scratch) });
   browser = await chromium.launch({ channel: 'chrome' });
 });
 

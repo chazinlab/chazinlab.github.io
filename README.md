@@ -23,6 +23,8 @@ Requires Node 22.23.4 or later.
 | `npm run format` | Format the code with Prettier |
 | `npm run format:check` | Check the formatting without changing files (also runs on every push, in the Test workflow) |
 
+Tests never assert on the real `content/`: lab members change it with every Publish, and a test that expected it to stay as it was would stop their deploy. Tests that need to know what is on the site use the fixture site in `test/fixtures/site/` (built into a throwaway copy by `test/fixture-site.js`), whose content only a change to the tests changes. `test/live-content.test.js` checks the real content, but only that it is content the build accepts.
+
 ## How a page is made
 
 `scripts/build.js` reads the content files and hands their text to `lib/content.js`, which checks every file and stops the build with a message naming the file and setting if one breaks a rule. `lib/render/site.js` then turns the content into pages: each page in `lib/render/pages.js` is a plain function that returns HTML, written with the `html` template tag from `lib/html.js`, which escapes every value. Pictures are resized by `scripts/build/images.js` (sharp), as `lib/pictures.js` sizes them. The same build then bundles the Editor (`edit/app.js`) with the stylesheets it just made and the addresses of the files it published, so the Editor asks for the site's own fonts, logos and icons.

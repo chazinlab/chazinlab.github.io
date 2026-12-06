@@ -5,19 +5,25 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { handle } from '../worker/index.js';
 import { seal } from '../worker/session.js';
+import { join } from 'node:path';
 import { standInGitHub, tempRepo, USERS } from './editor/github-stand-in.js';
+import { fixtureSite } from './fixture-site.js';
 
 const ORIGIN = 'https://editor.example.workers.dev';
 const KEY = 'a test key';
 
+// the fixture site (test/fixtures/site), not the real content, which lab members change with every Publish
+const site = await fixtureSite();
+process.on('exit', site.remove);
+
 /** The site's content and publication list, as the repository holds them, with a photo and a figure. */
 function siteFiles() {
-  const files = { 'data/publications.json': readFileSync(new URL('../data/publications.json', import.meta.url)) };
-  for (const entry of readdirSync(new URL('../content', import.meta.url), { recursive: true, withFileTypes: true })) {
+  const files = { 'data/publications.json': readFileSync(join(site.root, 'data/publications.json')) };
+  for (const entry of readdirSync(join(site.root, 'content'), { recursive: true, withFileTypes: true })) {
     if (!entry.isFile() || entry.name.startsWith('.')) continue;
     const path = `${entry.parentPath.slice(entry.parentPath.indexOf('content'))}/${entry.name}`;
     if (/\.(jpe?g|png)$/.test(entry.name) && !/(joshua-huang|NER-figure)\.jpg$/.test(path)) continue;
-    files[path] = readFileSync(new URL(`../${path}`, import.meta.url));
+    files[path] = readFileSync(join(site.root, path));
   }
   return files;
 }
@@ -110,7 +116,7 @@ test('the Draft holds the content as text, pictures as blobs, and the publicatio
   assert.match(files['content/people/current/photos/joshua-huang.jpg'].sha, /^[0-9a-f]{40}$/);
   assert.equal(
     JSON.parse(files['data/publications.json']).length,
-    JSON.parse(readFileSync(new URL('../data/publications.json', import.meta.url))).length,
+    JSON.parse(readFileSync(join(site.root, 'data/publications.json'))).length,
   );
 });
 
@@ -199,7 +205,7 @@ test('a change comes only from the Editor’s own page', async () => {
 });
 
 test('a picture goes into the Draft under its folder, numbered when the name is taken, and is served by its blob', async () => {
-  const bytes = readFileSync(new URL('../content/people/current/photos/joshua-huang.jpg', import.meta.url));
+  const bytes = readFileSync(join(site.root, 'content/people/current/photos/joshua-huang.jpg'));
   const base64 = bytes.toString('base64');
   const first = await call('POST', '/api/upload?path=content/people/current/photos/jane-doe.jpg', base64, {
     headers: { 'content-type': 'text/plain' },
@@ -293,7 +299,7 @@ test('a change made on the site meanwhile to another file is kept when the Draft
   const saved = await call('PUT', '/api/draft', {
     head,
     files: {
-      'content/site.yaml': readFileSync(new URL('../content/site.yaml', import.meta.url), 'utf8').replace(
+      'content/site.yaml': readFileSync(join(site.root, 'content/site.yaml'), 'utf8').replace(
         'Chazin Lab',
         'The Chazin Lab',
       ),

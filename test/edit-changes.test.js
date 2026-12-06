@@ -3,15 +3,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { contentFiles } from '../scripts/build.js';
 import { readContent } from '../lib/content.js';
 import * as change from '../edit/changes.js';
+import { fixtureSite } from './fixture-site.js';
 
-const root = new URL('..', import.meta.url).pathname;
+// the fixture site's content (test/fixtures/site), not the real one: lab members change that with every Publish
+const fixture = await fixtureSite();
+const root = fixture.root;
+process.on('exit', fixture.remove);
 /** The site's content as the Editor holds it: texts, and every picture as a blob. */
 function site() {
   const files = Object.fromEntries(contentFiles(root));
-  for (const entry of readdirSync(new URL('../content', import.meta.url), { recursive: true })) {
+  for (const entry of readdirSync(join(root, 'content'), { recursive: true })) {
     if (/\.(jpe?g|png|webp)$/i.test(entry)) files[`content/${entry}`] = { sha: `sha-of-${entry}` };
   }
   return files;
@@ -105,7 +110,7 @@ test('a change touches only what was edited: comments, quotes and other settings
 test('moving a member to the alumni keeps the notes at the top of alumni.yaml and adds them at the end', () => {
   const files = change.moveToAlumni('zoey-hao', 'Postdoc: Stanford')(site());
   const text = files['content/people/alumni.yaml'];
-  assert.ok(text.startsWith(readFileSync(new URL('../content/people/alumni.yaml', import.meta.url), 'utf8').trimEnd()));
+  assert.ok(text.startsWith(readFileSync(join(root, 'content/people/alumni.yaml'), 'utf8').trimEnd()));
   assert.ok(text.endsWith("- name: Zoey Hao\n  now: 'Postdoc: Stanford'\n"));
   assert.equal(files['content/people/current/zoey-hao.md'], undefined);
   assert.equal(files['content/people/current/photos/zoey-hao.jpg'], undefined);

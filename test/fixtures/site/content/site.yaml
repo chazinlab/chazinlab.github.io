@@ -1,0 +1,7 @@
+# The lab's name and department, shown on every page.
+name: Chazin Lab
+affiliation: Departments of Biochemistry and Chemistry, Vanderbilt University
+
+# How the PI's name is written in PubMed author lists, e.g. Chazin WJ.
+# The publication list is every PubMed paper with this author, and the name is shown in bold in citations.
+piPubmedName: Chazin WJ
