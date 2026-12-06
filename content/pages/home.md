@@ -4,7 +4,7 @@
 gallery:
   - image: ./home-slide-2.jpg
     caption: Cryo-EM structure of the RADX trimer and tetramer bound to single-stranded DNA.
-  - image: ./xpa-rpa-structure.jpg
+  - image: ./home-slide.jpg
     caption: Models of the XPA-RPA complex assembled on DNA.
 
 # PubMed IDs of papers to feature on the home page, e.g. [38500596, 38466836].
