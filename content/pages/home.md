@@ -3,7 +3,7 @@
 # Put each image in content/pages/ and describe it in its caption (it is also read aloud to people who can't see it).
 gallery:
   - image: ./home-slide.jpg
-    caption: Cryo-EM structure of the RADX trimer and bound to single-stranded DNA.
+    caption: Cryo-EM structure of the RADX trimer and tetramer bound to single-stranded DNA.
   - image: ./xpa-rpa-structure.jpg
     caption: Models of the XPA-RPA complex assembled on DNA.
 
