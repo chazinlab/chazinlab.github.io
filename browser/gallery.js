@@ -3,7 +3,7 @@
 //
 // It stops moving while the pointer is over it, while one of its buttons has the keyboard, while the tab is out of
 // sight, and for good once paused. For someone who has asked for less motion it starts paused.
-const EVERY = 6000; // milliseconds each slide shows for
+const EVERY = 4000; // milliseconds each slide shows for
 
 const gallery = document.querySelector('.gallery');
 if (gallery) {
