@@ -1,8 +1,8 @@
 // The home page's gallery: shows the next slide every few seconds, with a button to pause it and one per slide to
 // show that slide. Progressive enhancement: without JavaScript the first slide shows, and the buttons stay hidden.
 //
-// It stops moving while the pointer is over it, while one of its buttons has the keyboard, while the tab is out of
-// sight, and for good once paused. For someone who has asked for less motion it starts paused.
+// It stops moving while one of its buttons has the keyboard, while the tab is out of sight, and for good once paused.
+// For someone who has asked for less motion it starts paused.
 const EVERY = 4000; // milliseconds each slide shows for
 
 const gallery = document.querySelector('.gallery');
@@ -14,7 +14,6 @@ if (gallery) {
 
   let current = 0;
   let paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let hovered = false;
   let focused = false;
   let timer;
 
@@ -29,7 +28,7 @@ if (gallery) {
   /** Starts the wait for the next slide afresh, or stops it while anything above holds the gallery still. */
   function schedule() {
     clearTimeout(timer);
-    const moving = !paused && !hovered && !focused && !document.hidden;
+    const moving = !paused && !focused && !document.hidden;
     // a slide that changes by itself is not read out; one chosen is
     place.setAttribute('aria-live', moving ? 'off' : 'polite');
     if (moving) timer = setTimeout(() => (show(current + 1), schedule()), EVERY);
@@ -44,9 +43,8 @@ if (gallery) {
 
   pause.addEventListener('click', () => setPaused(!paused));
   dots.forEach((dot, i) => dot.addEventListener('click', () => (show(i), schedule())));
-  gallery.addEventListener('pointerenter', () => ((hovered = true), schedule()));
-  gallery.addEventListener('pointerleave', () => ((hovered = false), schedule()));
-  gallery.addEventListener('focusin', () => ((focused = true), schedule()));
+  // only focus from the keyboard holds it: a button clicked with the mouse keeps focus in some browsers
+  gallery.addEventListener('focusin', (event) => ((focused = event.target.matches(':focus-visible')), schedule()));
   gallery.addEventListener('focusout', (event) => {
     focused = gallery.contains(event.relatedTarget);
     schedule();
