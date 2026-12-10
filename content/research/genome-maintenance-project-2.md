@@ -4,7 +4,7 @@ theme: genome-maintenance
 order: 2
 figure: ./figures/RADX-figure.jpg
 caption: '[Placeholder]'
-keyPapers: [38466836]
+keyPapers: [38466836, 37572935]
 ---
 
 [Placeholder]
