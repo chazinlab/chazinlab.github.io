@@ -8,5 +8,3 @@ keyPapers: []
 ---
 
 [Placeholder]
-
-[Placeholder]
