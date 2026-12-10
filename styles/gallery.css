@@ -5,8 +5,13 @@
   display: grid;
 }
 
-/* Each picture centred in the space the tallest one sets, its caption along the bottom, the same for every slide. */
+/* Each picture centred in the space the tallest one sets, its caption along the bottom, the same for every slide.
+
+   Slides change in two steps: the one leaving fades out completely, and only then does the next fade in. They are
+   never seen together, so the last picture and caption never show through the next one (as they would in a
+   crossfade, since the pictures differ in shape and every slide is transparent around its picture). */
 .gallery__slide {
+  --fade-out: 0.35s;
   grid-area: 1 / 1;
   display: grid;
   grid-template-rows: 1fr auto;
@@ -14,13 +19,16 @@
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity 0.8s ease,
-    visibility 0.8s;
+    opacity var(--fade-out) ease-in,
+    visibility 0s var(--fade-out);
 }
 
 .gallery__slide.is-current {
   opacity: 1;
   visibility: visible;
+  transition:
+    opacity 0.55s ease-out var(--fade-out),
+    visibility 0s;
 }
 
 .gallery__slide img {
@@ -109,6 +117,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .gallery__slide,
+  .gallery__slide.is-current,
   .gallery__dot::before {
     transition: none;
   }
