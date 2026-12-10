@@ -7,7 +7,7 @@ gallery:
   - image: ./home-slide.jpg
     caption: Models of the XPA-RPA complex assembled on DNA.
   - image: ./home-slide-3.jpg
-    caption: ''
+    caption: 'RAGE '
 
 # PubMed IDs of papers to feature on the home page, e.g. [38500596, 38466836].
 # Leave as [] to show the five most recent papers.
