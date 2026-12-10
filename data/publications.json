@@ -20,6 +20,7 @@
       "Wilhelm BT"
     ],
     "journal": "Exp Hematol",
+    "journalTitle": "Experimental hematology",
     "date": "2026-10-24",
     "volume": "165",
     "issue": "",
@@ -42,6 +43,7 @@
       "Skaar EP"
     ],
     "journal": "Microbiol Spectr",
+    "journalTitle": "Microbiology spectrum",
     "date": "2026-07-07",
     "volume": "14",
     "issue": "7",
@@ -64,6 +66,7 @@
       "Criss AK"
     ],
     "journal": "J Bacteriol",
+    "journalTitle": "Journal of bacteriology",
     "date": "2026-02-19",
     "volume": "208",
     "issue": "2",
@@ -87,6 +90,7 @@
       "Schärer OD"
     ],
     "journal": "Nucleic Acids Res",
+    "journalTitle": "Nucleic acids research",
     "date": "2026-02-05",
     "volume": "54",
     "issue": "4",
@@ -109,6 +113,7 @@
       "Cornelissen CN"
     ],
     "journal": "Structure",
+    "journalTitle": "Structure (London, England : 1993)",
     "date": "2026-02-05",
     "volume": "34",
     "issue": "2",
@@ -131,6 +136,7 @@
       "Lin J"
     ],
     "journal": "Appl Environ Microbiol",
+    "journalTitle": "Applied and environmental microbiology",
     "date": "2026-01-27",
     "volume": "92",
     "issue": "1",
@@ -150,6 +156,7 @@
       "Chazin WJ"
     ],
     "journal": "Protein Sci",
+    "journalTitle": "Protein science : a publication of the Protein Society",
     "date": "2026-01-01",
     "volume": "35",
     "issue": "1",
@@ -172,6 +179,7 @@
       "Criss AK"
     ],
     "journal": "Proc Natl Acad Sci U S A",
+    "journalTitle": "Proceedings of the National Academy of Sciences of the United States of America",
     "date": "2025-11-25",
     "volume": "122",
     "issue": "47",
@@ -197,6 +205,7 @@
       "Giedroc DP"
     ],
     "journal": "ACS Chem Biol",
+    "journalTitle": "ACS chemical biology",
     "date": "2025-11-21",
     "volume": "20",
     "issue": "11",
@@ -220,6 +229,7 @@
       "Chazin WJ"
     ],
     "journal": "Protein Sci",
+    "journalTitle": "Protein science : a publication of the Protein Society",
     "date": "2025-10-01",
     "volume": "34",
     "issue": "10",
@@ -260,6 +270,7 @@
       "Luijsterburg MS"
     ],
     "journal": "Eur J Hum Genet",
+    "journalTitle": "European journal of human genetics : EJHG",
     "date": "2025-10-01",
     "volume": "33",
     "issue": "10",
@@ -280,6 +291,7 @@
       "Sharan SK"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2025-07-01",
     "volume": "301",
     "issue": "7",
@@ -302,6 +314,7 @@
       "Britton RA"
     ],
     "journal": "Adv Sci (Weinh)",
+    "journalTitle": "Advanced science (Weinheim, Baden-Wurttemberg, Germany)",
     "date": "2025-07-01",
     "volume": "12",
     "issue": "27",
@@ -328,6 +341,7 @@
       "Skaar EP"
     ],
     "journal": "PLoS Pathog",
+    "journalTitle": "PLoS pathogens",
     "date": "2025-06-16",
     "volume": "21",
     "issue": "6",
@@ -345,6 +359,7 @@
       "Schärer OD"
     ],
     "journal": "DNA Repair (Amst)",
+    "journalTitle": "DNA repair",
     "date": "2024-09-01",
     "volume": "141",
     "issue": "",
@@ -363,6 +378,7 @@
       "Chazin WJ"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2024-09-01",
     "volume": "300",
     "issue": "9",
@@ -385,6 +401,7 @@
       "Skaar EP"
     ],
     "journal": "mBio",
+    "journalTitle": "mBio",
     "date": "2024-07-17",
     "volume": "15",
     "issue": "7",
@@ -406,6 +423,7 @@
       "Martínez-Augustin O"
     ],
     "journal": "Biomed Pharmacother",
+    "journalTitle": "Biomedicine & pharmacotherapy = Biomedecine & pharmacotherapie",
     "date": "2024-05-01",
     "volume": "174",
     "issue": "",
@@ -427,6 +445,7 @@
       "Eichman BF"
     ],
     "journal": "Nat Struct Mol Biol",
+    "journalTitle": "Nature structural & molecular biology",
     "date": "2024-05-01",
     "volume": "31",
     "issue": "5",
@@ -447,6 +466,7 @@
       "Chazin WJ"
     ],
     "journal": "Proc Natl Acad Sci U S A",
+    "journalTitle": "Proceedings of the National Academy of Sciences of the United States of America",
     "date": "2024-03-19",
     "volume": "121",
     "issue": "12",
@@ -471,6 +491,7 @@
       "Chazin WJ"
     ],
     "journal": "NAR Cancer",
+    "journalTitle": "NAR cancer",
     "date": "2024-03-18",
     "volume": "6",
     "issue": "1",
@@ -489,6 +510,7 @@
       "Chazin WJ"
     ],
     "journal": "J Mol Biol",
+    "journalTitle": "Journal of molecular biology",
     "date": "2023-12-15",
     "volume": "435",
     "issue": "24",
@@ -507,6 +529,7 @@
       "Chazin WJ"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2023-11-01",
     "volume": "299",
     "issue": "11",
@@ -538,6 +561,7 @@
       "Zhu W"
     ],
     "journal": "Cell Host Microbe",
+    "journalTitle": "Cell host & microbe",
     "date": "2023-10-11",
     "volume": "31",
     "issue": "10",
@@ -558,6 +582,7 @@
       "Cortez D"
     ],
     "journal": "J Mol Biol",
+    "journalTitle": "Journal of molecular biology",
     "date": "2023-10-01",
     "volume": "435",
     "issue": "19",
@@ -577,6 +602,7 @@
       "Skaar EP"
     ],
     "journal": "J Microbiol Methods",
+    "journalTitle": "Journal of microbiological methods",
     "date": "2023-09-01",
     "volume": "212",
     "issue": "",
@@ -602,6 +628,7 @@
       "Whiteley M"
     ],
     "journal": "Proc Natl Acad Sci U S A",
+    "journalTitle": "Proceedings of the National Academy of Sciences of the United States of America",
     "date": "2023-05-09",
     "volume": "120",
     "issue": "19",
@@ -622,6 +649,7 @@
       "Chazin WJ"
     ],
     "journal": "Protein Sci",
+    "journalTitle": "Protein science : a publication of the Protein Society",
     "date": "2023-04-01",
     "volume": "32",
     "issue": "4",
@@ -646,6 +674,7 @@
       "Hadjifrangiskou M"
     ],
     "journal": "Nat Microbiol",
+    "journalTitle": "Nature microbiology",
     "date": "2022-09-01",
     "volume": "7",
     "issue": "9",
@@ -664,6 +693,7 @@
       "Cornelissen CN"
     ],
     "journal": "mBio",
+    "journalTitle": "mBio",
     "date": "2022-08-30",
     "volume": "13",
     "issue": "4",
@@ -691,6 +721,7 @@
       "Schärer OD"
     ],
     "journal": "Proc Natl Acad Sci U S A",
+    "journalTitle": "Proceedings of the National Academy of Sciences of the United States of America",
     "date": "2022-08-23",
     "volume": "119",
     "issue": "34",
@@ -711,6 +742,7 @@
       "Chazin WJ"
     ],
     "journal": "Cancer Res",
+    "journalTitle": "Cancer research",
     "date": "2022-08-03",
     "volume": "82",
     "issue": "15",
@@ -729,6 +761,7 @@
       "Wakeman CA"
     ],
     "journal": "Front Cell Infect Microbiol",
+    "journalTitle": "Frontiers in cellular and infection microbiology",
     "date": "2022-07-13",
     "volume": "12",
     "issue": "",
@@ -763,6 +796,7 @@
       "Skaar EP"
     ],
     "journal": "Cell",
+    "journalTitle": "Cell",
     "date": "2022-06-09",
     "volume": "185",
     "issue": "12",
@@ -784,6 +818,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "2022-06-07",
     "volume": "61",
     "issue": "11",
@@ -800,6 +835,7 @@
       "Chazin WJ"
     ],
     "journal": "Biomolecules",
+    "journalTitle": "Biomolecules",
     "date": "2022-03-30",
     "volume": "12",
     "issue": "4",
@@ -821,6 +857,7 @@
       "Criss AK"
     ],
     "journal": "Infect Immun",
+    "journalTitle": "Infection and immunity",
     "date": "2022-03-17",
     "volume": "90",
     "issue": "3",
@@ -842,6 +879,7 @@
       "Withey JH"
     ],
     "journal": "Infect Immun",
+    "journalTitle": "Infection and immunity",
     "date": "2022-03-17",
     "volume": "90",
     "issue": "3",
@@ -858,6 +896,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochem Soc Trans",
+    "journalTitle": "Biochemical Society transactions",
     "date": "2022-02-28",
     "volume": "50",
     "issue": "1",
@@ -877,6 +916,7 @@
       "Noinaj N"
     ],
     "journal": "Commun Biol",
+    "journalTitle": "Communications biology",
     "date": "2022-01-31",
     "volume": "5",
     "issue": "1",
@@ -916,6 +956,7 @@
       "Raffatellu M"
     ],
     "journal": "Nat Commun",
+    "journalTitle": "Nature communications",
     "date": "2021-12-01",
     "volume": "12",
     "issue": "1",
@@ -938,6 +979,7 @@
       "Chazin WJ"
     ],
     "journal": "Proteins",
+    "journalTitle": "Proteins",
     "date": "2021-11-01",
     "volume": "89",
     "issue": "11",
@@ -959,6 +1001,7 @@
       "Kim HJ"
     ],
     "journal": "mBio",
+    "journalTitle": "mBio",
     "date": "2021-10-26",
     "volume": "12",
     "issue": "5",
@@ -978,6 +1021,7 @@
       "da Silva Neto JF"
     ],
     "journal": "Infect Immun",
+    "journalTitle": "Infection and immunity",
     "date": "2021-10-15",
     "volume": "89",
     "issue": "11",
@@ -996,6 +1040,7 @@
       "Skaar EP"
     ],
     "journal": "Sci Adv",
+    "journalTitle": "Science advances",
     "date": "2021-09-10",
     "volume": "7",
     "issue": "37",
@@ -1021,6 +1066,7 @@
       "Howe PH"
     ],
     "journal": "Life Sci Alliance",
+    "journalTitle": "Life science alliance",
     "date": "2021-07-16",
     "volume": "4",
     "issue": "9",
@@ -1050,6 +1096,7 @@
       "Tainer JA"
     ],
     "journal": "Mol Cell",
+    "journalTitle": "Molecular cell",
     "date": "2021-07-15",
     "volume": "81",
     "issue": "14",
@@ -1072,6 +1119,7 @@
       "Cortez D"
     ],
     "journal": "Mol Cell",
+    "journalTitle": "Molecular cell",
     "date": "2021-03-04",
     "volume": "81",
     "issue": "5",
@@ -1094,6 +1142,7 @@
       "Tainer JA"
     ],
     "journal": "DNA Repair (Amst)",
+    "journalTitle": "DNA repair",
     "date": "2020-12-01",
     "volume": "96",
     "issue": "",
@@ -1112,6 +1161,7 @@
       "MacGurn JA"
     ],
     "journal": "Elife",
+    "journalTitle": "eLife",
     "date": "2020-10-19",
     "volume": "9",
     "issue": "",
@@ -1134,6 +1184,7 @@
       "Cornelissen CN"
     ],
     "journal": "mBio",
+    "journalTitle": "mBio",
     "date": "2020-05-26",
     "volume": "11",
     "issue": "3",
@@ -1154,6 +1205,7 @@
       "Skaar EP"
     ],
     "journal": "mSphere",
+    "journalTitle": "mSphere",
     "date": "2020-03-11",
     "volume": "5",
     "issue": "2",
@@ -1178,6 +1230,7 @@
       "Chazin WJ"
     ],
     "journal": "Nucleic Acids Res",
+    "journalTitle": "Nucleic acids research",
     "date": "2020-02-28",
     "volume": "48",
     "issue": "4",
@@ -1193,6 +1246,7 @@
       "Johnson CN"
     ],
     "journal": "Int J Mol Sci",
+    "journalTitle": "International journal of molecular sciences",
     "date": "2020-02-19",
     "volume": "21",
     "issue": "4",
@@ -1214,6 +1268,7 @@
       "Skaar EP"
     ],
     "journal": "mBio",
+    "journalTitle": "mBio",
     "date": "2019-10-01",
     "volume": "10",
     "issue": "5",
@@ -1237,6 +1292,7 @@
       "Skaar EP"
     ],
     "journal": "Am J Respir Cell Mol Biol",
+    "journalTitle": "American journal of respiratory cell and molecular biology",
     "date": "2019-10-01",
     "volume": "61",
     "issue": "4",
@@ -1271,6 +1327,7 @@
       "George AL Jr"
     ],
     "journal": "Circ Genom Precis Med",
+    "journalTitle": "Circulation. Genomic and precision medicine",
     "date": "2019-09-01",
     "volume": "12",
     "issue": "9",
@@ -1297,6 +1354,7 @@
       "Bielinsky AK"
     ],
     "journal": "Open Biol",
+    "journalTitle": "Open biology",
     "date": "2019-08-30",
     "volume": "9",
     "issue": "8",
@@ -1317,6 +1375,7 @@
       "Cornelissen CN"
     ],
     "journal": "PLoS Pathog",
+    "journalTitle": "PLoS pathogens",
     "date": "2019-08-01",
     "volume": "15",
     "issue": "8",
@@ -1342,6 +1401,7 @@
       "Giedroc DP"
     ],
     "journal": "Cell Chem Biol",
+    "journalTitle": "Cell chemical biology",
     "date": "2019-05-16",
     "volume": "26",
     "issue": "5",
@@ -1357,6 +1417,7 @@
       "Chazin WJ"
     ],
     "journal": "FEBS J",
+    "journalTitle": "The FEBS journal",
     "date": "2019-05-01",
     "volume": "286",
     "issue": "10",
@@ -1381,6 +1442,7 @@
       "Skaar EP"
     ],
     "journal": "Cell Rep",
+    "journalTitle": "Cell reports",
     "date": "2019-02-19",
     "volume": "26",
     "issue": "8",
@@ -1400,6 +1462,7 @@
       "Chazin WJ"
     ],
     "journal": "Methods Mol Biol",
+    "journalTitle": "Methods in molecular biology (Clifton, N.J.)",
     "date": "2019-01-01",
     "volume": "1929",
     "issue": "",
@@ -1419,6 +1482,7 @@
       "Barton JK"
     ],
     "journal": "Proc Natl Acad Sci U S A",
+    "journalTitle": "Proceedings of the National Academy of Sciences of the United States of America",
     "date": "2018-12-26",
     "volume": "115",
     "issue": "52",
@@ -1437,6 +1501,7 @@
       "Chazin WJ"
     ],
     "journal": "PLoS One",
+    "journalTitle": "PloS one",
     "date": "2018-12-18",
     "volume": "13",
     "issue": "12",
@@ -1455,6 +1520,7 @@
       "Barton JK"
     ],
     "journal": "J Am Chem Soc",
+    "journalTitle": "Journal of the American Chemical Society",
     "date": "2018-12-12",
     "volume": "140",
     "issue": "49",
@@ -1477,6 +1543,7 @@
       "Culotta VC"
     ],
     "journal": "Metallomics",
+    "journalTitle": "Metallomics : integrated biometal science",
     "date": "2018-12-12",
     "volume": "10",
     "issue": "12",
@@ -1497,6 +1564,7 @@
       "Xie H"
     ],
     "journal": "Mol Oral Microbiol",
+    "journalTitle": "Molecular oral microbiology",
     "date": "2018-12-01",
     "volume": "33",
     "issue": "6",
@@ -1518,6 +1586,7 @@
       "Sánchez de Medina F"
     ],
     "journal": "Br J Pharmacol",
+    "journalTitle": "British journal of pharmacology",
     "date": "2018-10-01",
     "volume": "175",
     "issue": "19",
@@ -1553,6 +1622,7 @@
       "Schisler JC"
     ],
     "journal": "PLoS Genet",
+    "journalTitle": "PLoS genetics",
     "date": "2018-09-17",
     "volume": "14",
     "issue": "9",
@@ -1575,6 +1645,7 @@
       "Chazin WJ"
     ],
     "journal": "Structure",
+    "journalTitle": "Structure (London, England : 1993)",
     "date": "2018-05-01",
     "volume": "26",
     "issue": "5",
@@ -1598,6 +1669,7 @@
       "Culotta VC"
     ],
     "journal": "Infect Immun",
+    "journalTitle": "Infection and immunity",
     "date": "2018-01-22",
     "volume": "86",
     "issue": "2",
@@ -1625,6 +1697,7 @@
       "Yin J"
     ],
     "journal": "Sci Adv",
+    "journalTitle": "Science advances",
     "date": "2018-01-03",
     "volume": "4",
     "issue": "1",
@@ -1647,6 +1720,7 @@
       "MacGurn JA"
     ],
     "journal": "Elife",
+    "journalTitle": "eLife",
     "date": "2017-11-13",
     "volume": "6",
     "issue": "",
@@ -1665,6 +1739,7 @@
       "Chazin WJ"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2017-10-13",
     "volume": "292",
     "issue": "41",
@@ -1696,6 +1771,7 @@
       "Skaar EP"
     ],
     "journal": "Cell Host Microbe",
+    "journalTitle": "Cell host & microbe",
     "date": "2017-10-11",
     "volume": "22",
     "issue": "4",
@@ -1719,6 +1795,7 @@
       "Cortez D"
     ],
     "journal": "Mol Cell",
+    "journalTitle": "Molecular cell",
     "date": "2017-08-03",
     "volume": "67",
     "issue": "3",
@@ -1739,6 +1816,7 @@
       "Barton JK"
     ],
     "journal": "Science",
+    "journalTitle": "Science (New York, N.Y.)",
     "date": "2017-07-21",
     "volume": "357",
     "issue": "6348",
@@ -1762,6 +1840,7 @@
       "Laver DR"
     ],
     "journal": "J Am Coll Cardiol",
+    "journalTitle": "Journal of the American College of Cardiology",
     "date": "2017-07-04",
     "volume": "70",
     "issue": "1",
@@ -1778,6 +1857,7 @@
       "Pastrana-Ríos B"
     ],
     "journal": "Biophys J",
+    "journalTitle": "Biophysical journal",
     "date": "2017-06-20",
     "volume": "112",
     "issue": "12",
@@ -1801,6 +1881,7 @@
       "Doherty AJ"
     ],
     "journal": "Nat Commun",
+    "journalTitle": "Nature communications",
     "date": "2017-05-23",
     "volume": "8",
     "issue": "",
@@ -1821,6 +1902,7 @@
       "Barton JK"
     ],
     "journal": "Science",
+    "journalTitle": "Science (New York, N.Y.)",
     "date": "2017-02-24",
     "volume": "355",
     "issue": "6327",
@@ -1837,6 +1919,7 @@
       "Chazin WJ"
     ],
     "journal": "Methods Enzymol",
+    "journalTitle": "Methods in enzymology",
     "date": "2017-01-01",
     "volume": "595",
     "issue": "",
@@ -1853,6 +1936,7 @@
       "Chazin WJ"
     ],
     "journal": "Methods Enzymol",
+    "journalTitle": "Methods in enzymology",
     "date": "2017-01-01",
     "volume": "592",
     "issue": "",
@@ -1876,6 +1960,7 @@
       "Cortez D"
     ],
     "journal": "Nat Cell Biol",
+    "journalTitle": "Nature cell biology",
     "date": "2016-11-01",
     "volume": "18",
     "issue": "11",
@@ -1903,6 +1988,7 @@
       "Skaar EP"
     ],
     "journal": "Nat Med",
+    "journalTitle": "Nature medicine",
     "date": "2016-11-01",
     "volume": "22",
     "issue": "11",
@@ -1929,6 +2015,7 @@
       "George AL Jr"
     ],
     "journal": "Heart Rhythm",
+    "journalTitle": "Heart rhythm",
     "date": "2016-10-01",
     "volume": "13",
     "issue": "10",
@@ -1945,6 +2032,7 @@
       "Skaar EP"
     ],
     "journal": "mBio",
+    "journalTitle": "mBio",
     "date": "2016-09-27",
     "volume": "7",
     "issue": "5",
@@ -1970,6 +2058,7 @@
       "Knollmann BC"
     ],
     "journal": "Circ Arrhythm Electrophysiol",
+    "journalTitle": "Circulation. Arrhythmia and electrophysiology",
     "date": "2016-08-01",
     "volume": "9",
     "issue": "8",
@@ -1986,6 +2075,7 @@
       "Chazin WJ"
     ],
     "journal": "Sci China Life Sci",
+    "journalTitle": "Science China. Life sciences",
     "date": "2016-08-01",
     "volume": "59",
     "issue": "8",
@@ -2004,6 +2094,7 @@
       "Chazin WJ"
     ],
     "journal": "DNA Repair (Amst)",
+    "journalTitle": "DNA repair",
     "date": "2016-08-01",
     "volume": "44",
     "issue": "",
@@ -2029,6 +2120,7 @@
       "Skaar EP"
     ],
     "journal": "Nat Commun",
+    "journalTitle": "Nature communications",
     "date": "2016-06-15",
     "volume": "7",
     "issue": "",
@@ -2054,6 +2146,7 @@
       "Skaar EP"
     ],
     "journal": "Cell Host Microbe",
+    "journalTitle": "Cell host & microbe",
     "date": "2016-06-08",
     "volume": "19",
     "issue": "6",
@@ -2086,6 +2179,7 @@
       "Raffatellu M"
     ],
     "journal": "Cell Host Microbe",
+    "journalTitle": "Cell host & microbe",
     "date": "2016-06-08",
     "volume": "19",
     "issue": "6",
@@ -2115,6 +2209,7 @@
       "Fesik SW"
     ],
     "journal": "ChemMedChem",
+    "journalTitle": "ChemMedChem",
     "date": "2016-04-19",
     "volume": "11",
     "issue": "8",
@@ -2144,6 +2239,7 @@
       "Ackerman MJ"
     ],
     "journal": "Circ Cardiovasc Genet",
+    "journalTitle": "Circulation. Cardiovascular genetics",
     "date": "2016-04-01",
     "volume": "9",
     "issue": "2",
@@ -2165,6 +2261,7 @@
       "Jackson LP"
     ],
     "journal": "Traffic",
+    "journalTitle": "Traffic (Copenhagen, Denmark)",
     "date": "2016-04-01",
     "volume": "17",
     "issue": "4",
@@ -2248,6 +2345,7 @@
       "Sliz P"
     ],
     "journal": "Nat Commun",
+    "journalTitle": "Nature communications",
     "date": "2016-03-07",
     "volume": "7",
     "issue": "",
@@ -2271,6 +2369,7 @@
       "Pearlman E"
     ],
     "journal": "J Immunol",
+    "journalTitle": "Journal of immunology (Baltimore, Md. : 1950)",
     "date": "2016-01-01",
     "volume": "196",
     "issue": "1",
@@ -2287,6 +2386,7 @@
       "Filipek A"
     ],
     "journal": "Biochim Biophys Acta",
+    "journalTitle": "Biochimica et biophysica acta",
     "date": "2016-01-01",
     "volume": "1860",
     "issue": "1 Pt A",
@@ -2307,6 +2407,7 @@
       "Algood HM"
     ],
     "journal": "mBio",
+    "journalTitle": "mBio",
     "date": "2015-12-08",
     "volume": "6",
     "issue": "6",
@@ -2327,6 +2428,7 @@
       "Overgaard MT"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2015-10-23",
     "volume": "290",
     "issue": "43",
@@ -2343,6 +2445,7 @@
       "Skaar EP"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2015-07-31",
     "volume": "290",
     "issue": "31",
@@ -2369,6 +2472,7 @@
       "Sung P"
     ],
     "journal": "Mol Cell",
+    "journalTitle": "Molecular cell",
     "date": "2015-07-16",
     "volume": "59",
     "issue": "2",
@@ -2390,6 +2494,7 @@
       "Bae T"
     ],
     "journal": "PLoS Pathog",
+    "journalTitle": "PLoS pathogens",
     "date": "2015-07-06",
     "volume": "11",
     "issue": "7",
@@ -2412,6 +2517,7 @@
       "Gaddy JA"
     ],
     "journal": "Infect Immun",
+    "journalTitle": "Infection and immunity",
     "date": "2015-07-01",
     "volume": "83",
     "issue": "7",
@@ -2434,6 +2540,7 @@
       "Husson RN"
     ],
     "journal": "Mol Microbiol",
+    "journalTitle": "Molecular microbiology",
     "date": "2015-07-01",
     "volume": "97",
     "issue": "2",
@@ -2454,6 +2561,7 @@
       "Chazin WJ"
     ],
     "journal": "Structure",
+    "journalTitle": "Structure (London, England : 1993)",
     "date": "2015-06-02",
     "volume": "23",
     "issue": "6",
@@ -2472,6 +2580,7 @@
       "Chazin WJ"
     ],
     "journal": "PLoS One",
+    "journalTitle": "PloS one",
     "date": "2015-05-26",
     "volume": "10",
     "issue": "5",
@@ -2491,6 +2600,7 @@
       "Filipek A"
     ],
     "journal": "FASEB J",
+    "journalTitle": "FASEB journal : official publication of the Federation of American Societies for Experimental Biology",
     "date": "2015-05-01",
     "volume": "29",
     "issue": "5",
@@ -2509,6 +2619,7 @@
       "Yan J"
     ],
     "journal": "Sci Rep",
+    "journalTitle": "Scientific reports",
     "date": "2015-03-19",
     "volume": "5",
     "issue": "",
@@ -2547,6 +2658,7 @@
       "Bers DM"
     ],
     "journal": "J Physiol",
+    "journalTitle": "The Journal of physiology",
     "date": "2015-03-15",
     "volume": "593",
     "issue": "6",
@@ -2562,6 +2674,7 @@
       "Chazin WJ"
     ],
     "journal": "Prog Biophys Mol Biol",
+    "journalTitle": "Progress in biophysics and molecular biology",
     "date": "2015-03-01",
     "volume": "117",
     "issue": "2-3",
@@ -2581,6 +2694,7 @@
       "Fanning E"
     ],
     "journal": "PLoS One",
+    "journalTitle": "PloS one",
     "date": "2015-02-23",
     "volume": "10",
     "issue": "2",
@@ -2604,6 +2718,7 @@
       "Doherty AJ"
     ],
     "journal": "Nucleic Acids Res",
+    "journalTitle": "Nucleic acids research",
     "date": "2015-01-01",
     "volume": "43",
     "issue": "2",
@@ -2628,6 +2743,7 @@
       "Fesik SW"
     ],
     "journal": "ACS Med Chem Lett",
+    "journalTitle": "ACS medicinal chemistry letters",
     "date": "2014-11-11",
     "volume": "6",
     "issue": "2",
@@ -2655,6 +2771,7 @@
       "Marnett LJ"
     ],
     "journal": "Chem Res Toxicol",
+    "journalTitle": "Chemical research in toxicology",
     "date": "2014-10-20",
     "volume": "27",
     "issue": "10",
@@ -2680,6 +2797,7 @@
       "Scott Algood HM"
     ],
     "journal": "PLoS Pathog",
+    "journalTitle": "PLoS pathogens",
     "date": "2014-10-16",
     "volume": "10",
     "issue": "10",
@@ -2697,6 +2815,7 @@
       "Chazin WJ"
     ],
     "journal": "J Am Chem Soc",
+    "journalTitle": "Journal of the American Chemical Society",
     "date": "2014-08-06",
     "volume": "136",
     "issue": "31",
@@ -2749,6 +2868,7 @@
       "George AL Jr"
     ],
     "journal": "Circ Cardiovasc Genet",
+    "journalTitle": "Circulation. Cardiovascular genetics",
     "date": "2014-08-01",
     "volume": "7",
     "issue": "4",
@@ -2766,6 +2886,7 @@
       "Skaar EP"
     ],
     "journal": "J Bacteriol",
+    "journalTitle": "Journal of bacteriology",
     "date": "2014-07-01",
     "volume": "196",
     "issue": "14",
@@ -2783,6 +2904,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "2014-05-13",
     "volume": "53",
     "issue": "18",
@@ -2809,6 +2931,7 @@
       "Knollmann BC"
     ],
     "journal": "Circ Res",
+    "journalTitle": "Circulation research",
     "date": "2014-03-28",
     "volume": "114",
     "issue": "7",
@@ -2833,6 +2956,7 @@
       "Fesik SW"
     ],
     "journal": "J Med Chem",
+    "journalTitle": "Journal of medicinal chemistry",
     "date": "2014-03-27",
     "volume": "57",
     "issue": "6",
@@ -2852,6 +2976,7 @@
       "Chazin WJ"
     ],
     "journal": "J Mol Biol",
+    "journalTitle": "Journal of molecular biology",
     "date": "2014-02-06",
     "volume": "426",
     "issue": "3",
@@ -2876,6 +3001,7 @@
       "Fesik SW"
     ],
     "journal": "J Med Chem",
+    "journalTitle": "Journal of medicinal chemistry",
     "date": "2013-11-27",
     "volume": "56",
     "issue": "22",
@@ -2895,6 +3021,7 @@
       "Chazin WJ"
     ],
     "journal": "DNA Repair (Amst)",
+    "journalTitle": "DNA repair",
     "date": "2013-11-01",
     "volume": "12",
     "issue": "11",
@@ -2916,6 +3043,7 @@
       "Tommassen J"
     ],
     "journal": "PLoS Pathog",
+    "journalTitle": "PLoS pathogens",
     "date": "2013-10-01",
     "volume": "9",
     "issue": "10",
@@ -2937,6 +3065,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "2013-09-17",
     "volume": "52",
     "issue": "37",
@@ -2959,6 +3088,7 @@
       "Skaar EP"
     ],
     "journal": "Infect Immun",
+    "journalTitle": "Infection and immunity",
     "date": "2013-09-01",
     "volume": "81",
     "issue": "9",
@@ -2987,6 +3117,7 @@
       "Hiebert SW"
     ],
     "journal": "PLoS One",
+    "journalTitle": "PloS one",
     "date": "2013-07-22",
     "volume": "8",
     "issue": "7",
@@ -3008,6 +3139,7 @@
       "Esko JD"
     ],
     "journal": "ACS Chem Biol",
+    "journalTitle": "ACS chemical biology",
     "date": "2013-07-19",
     "volume": "8",
     "issue": "7",
@@ -3031,6 +3163,7 @@
       "Fesik SW"
     ],
     "journal": "ACS Med Chem Lett",
+    "journalTitle": "ACS medicinal chemistry letters",
     "date": "2013-07-11",
     "volume": "4",
     "issue": "7",
@@ -3047,6 +3180,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "2013-04-30",
     "volume": "52",
     "issue": "17",
@@ -3072,6 +3206,7 @@
       "Chazin WJ"
     ],
     "journal": "Proc Natl Acad Sci U S A",
+    "journalTitle": "Proceedings of the National Academy of Sciences of the United States of America",
     "date": "2013-03-05",
     "volume": "110",
     "issue": "10",
@@ -3108,6 +3243,7 @@
       "George AL Jr"
     ],
     "journal": "Circulation",
+    "journalTitle": "Circulation",
     "date": "2013-03-05",
     "volume": "127",
     "issue": "9",
@@ -3129,6 +3265,7 @@
       "Chazin WJ"
     ],
     "journal": "Nucleic Acids Res",
+    "journalTitle": "Nucleic acids research",
     "date": "2013-02-01",
     "volume": "41",
     "issue": "4",
@@ -3146,6 +3283,7 @@
       "Chazin WJ"
     ],
     "journal": "Methods Mol Biol",
+    "journalTitle": "Methods in molecular biology (Clifton, N.J.)",
     "date": "2013-01-01",
     "volume": "963",
     "issue": "",
@@ -3170,6 +3308,7 @@
       "Schmidt AM"
     ],
     "journal": "J Exp Med",
+    "journalTitle": "The Journal of experimental medicine",
     "date": "2012-12-17",
     "volume": "209",
     "issue": "13",
@@ -3190,6 +3329,7 @@
       "Klevit RE"
     ],
     "journal": "Mol Cell",
+    "journalTitle": "Molecular cell",
     "date": "2012-09-28",
     "volume": "47",
     "issue": "6",
@@ -3294,6 +3434,7 @@
       "Yokoyama S"
     ],
     "journal": "Nat Struct Mol Biol",
+    "journalTitle": "Nature structural & molecular biology",
     "date": "2012-09-01",
     "volume": "19",
     "issue": "9",
@@ -3311,6 +3452,7 @@
       "Kehl-Fie TE"
     ],
     "journal": "Virulence",
+    "journalTitle": "Virulence",
     "date": "2012-05-01",
     "volume": "3",
     "issue": "3",
@@ -3328,6 +3470,7 @@
       "Chazin WJ"
     ],
     "journal": "Front Pharmacol",
+    "journalTitle": "Frontiers in pharmacology",
     "date": "2012-04-25",
     "volume": "3",
     "issue": "",
@@ -3343,6 +3486,7 @@
       "Chazin WJ"
     ],
     "journal": "Structure",
+    "journalTitle": "Structure (London, England : 1993)",
     "date": "2012-04-04",
     "volume": "20",
     "issue": "4",
@@ -3373,6 +3517,7 @@
       "Raffatellu M"
     ],
     "journal": "Cell Host Microbe",
+    "journalTitle": "Cell host & microbe",
     "date": "2012-03-15",
     "volume": "11",
     "issue": "3",
@@ -3393,6 +3538,7 @@
       "Fanning E"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2012-02-24",
     "volume": "287",
     "issue": "9",
@@ -3411,6 +3557,7 @@
       "Chazin WJ"
     ],
     "journal": "Arch Biochem Biophys",
+    "journalTitle": "Archives of biochemistry and biophysics",
     "date": "2012-02-15",
     "volume": "518",
     "issue": "2",
@@ -3432,6 +3579,7 @@
       "Fesik SW"
     ],
     "journal": "Anal Biochem",
+    "journalTitle": "Analytical biochemistry",
     "date": "2012-02-15",
     "volume": "421",
     "issue": "2",
@@ -3454,6 +3602,7 @@
       "Skaar EP"
     ],
     "journal": "PLoS Pathog",
+    "journalTitle": "PLoS pathogens",
     "date": "2012-01-01",
     "volume": "8",
     "issue": "12",
@@ -3470,6 +3619,7 @@
       "Chazin WJ"
     ],
     "journal": "Methods Mol Biol",
+    "journalTitle": "Methods in molecular biology (Clifton, N.J.)",
     "date": "2012-01-01",
     "volume": "922",
     "issue": "",
@@ -3486,6 +3636,7 @@
       "Chazin WJ"
     ],
     "journal": "Methods Mol Biol",
+    "journalTitle": "Methods in molecular biology (Clifton, N.J.)",
     "date": "2012-01-01",
     "volume": "831",
     "issue": "",
@@ -3504,6 +3655,7 @@
       "Zinkel SS"
     ],
     "journal": "Mol Cell Biol",
+    "journalTitle": "Molecular and cellular biology",
     "date": "2011-11-01",
     "volume": "31",
     "issue": "21",
@@ -3526,6 +3678,7 @@
       "Skaar EP"
     ],
     "journal": "Cell Host Microbe",
+    "journalTitle": "Cell host & microbe",
     "date": "2011-08-18",
     "volume": "10",
     "issue": "2",
@@ -3543,6 +3696,7 @@
       "Chazin WJ"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2011-06-17",
     "volume": "286",
     "issue": "24",
@@ -3557,6 +3711,7 @@
       "Chazin WJ"
     ],
     "journal": "Acc Chem Res",
+    "journalTitle": "Accounts of chemical research",
     "date": "2011-03-15",
     "volume": "44",
     "issue": "3",
@@ -3572,6 +3727,7 @@
       "Chazin WJ"
     ],
     "journal": "J Mol Biol",
+    "journalTitle": "Journal of molecular biology",
     "date": "2011-02-11",
     "volume": "406",
     "issue": "1",
@@ -3592,6 +3748,7 @@
       "Fritz G"
     ],
     "journal": "Structure",
+    "journalTitle": "Structure (London, England : 1993)",
     "date": "2010-10-13",
     "volume": "18",
     "issue": "10",
@@ -3609,6 +3766,7 @@
       "Chazin WJ"
     ],
     "journal": "Proc Natl Acad Sci U S A",
+    "journalTitle": "Proceedings of the National Academy of Sciences of the United States of America",
     "date": "2010-08-03",
     "volume": "107",
     "issue": "31",
@@ -3626,6 +3784,7 @@
       "Eichman BF"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2010-07-23",
     "volume": "285",
     "issue": "30",
@@ -3649,6 +3808,7 @@
       "Fanning E"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2010-05-28",
     "volume": "285",
     "issue": "22",
@@ -3668,6 +3828,7 @@
       "Chazin WJ"
     ],
     "journal": "Structure",
+    "journalTitle": "Structure (London, England : 1993)",
     "date": "2010-05-12",
     "volume": "18",
     "issue": "5",
@@ -3690,6 +3851,7 @@
       "Chazin WJ"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2010-04-30",
     "volume": "285",
     "issue": "18",
@@ -3711,6 +3873,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "2010-04-06",
     "volume": "49",
     "issue": "13",
@@ -3732,6 +3895,7 @@
       "Wadzinski BE"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "2010-03-02",
     "volume": "49",
     "issue": "8",
@@ -3755,6 +3919,7 @@
       "Los M"
     ],
     "journal": "Cell Res",
+    "journalTitle": "Cell research",
     "date": "2010-03-01",
     "volume": "20",
     "issue": "3",
@@ -3777,6 +3942,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "2010-01-19",
     "volume": "49",
     "issue": "2",
@@ -3797,6 +3963,7 @@
       "Kerkhoff C"
     ],
     "journal": "Eur J Pharmacol",
+    "journalTitle": "European journal of pharmacology",
     "date": "2009-12-25",
     "volume": "625",
     "issue": "1-3",
@@ -3815,6 +3982,7 @@
       "Opresko PL"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2009-12-11",
     "volume": "284",
     "issue": "50",
@@ -3834,6 +4002,7 @@
       "Patterson C"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2009-09-25",
     "volume": "284",
     "issue": "39",
@@ -3852,6 +4021,7 @@
       "Eichman BF"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2009-09-04",
     "volume": "284",
     "issue": "36",
@@ -3874,6 +4044,7 @@
       "Zou Y"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2009-09-04",
     "volume": "284",
     "issue": "36",
@@ -3893,6 +4064,7 @@
       "Lacy DB"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2009-08-14",
     "volume": "284",
     "issue": "33",
@@ -3912,6 +4084,7 @@
       "Chazin WJ"
     ],
     "journal": "J Am Chem Soc",
+    "journalTitle": "Journal of the American Chemical Society",
     "date": "2009-05-13",
     "volume": "131",
     "issue": "18",
@@ -3933,6 +4106,7 @@
       "Balser JR"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2009-03-27",
     "volume": "284",
     "issue": "13",
@@ -3950,6 +4124,7 @@
       "Chazin WJ"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2009-03-06",
     "volume": "284",
     "issue": "10",
@@ -3970,6 +4145,7 @@
       "Herzberg MC"
     ],
     "journal": "Mucosal Immunol",
+    "journalTitle": "Mucosal immunology",
     "date": "2009-01-01",
     "volume": "2",
     "issue": "1",
@@ -3990,6 +4166,7 @@
       "Eichman BF"
     ],
     "journal": "Structure",
+    "journalTitle": "Structure (London, England : 1993)",
     "date": "2008-12-10",
     "volume": "16",
     "issue": "12",
@@ -4009,6 +4186,7 @@
       "Cortez D"
     ],
     "journal": "Mol Cell Biol",
+    "journalTitle": "Molecular and cellular biology",
     "date": "2008-12-01",
     "volume": "28",
     "issue": "24",
@@ -4031,6 +4209,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "2008-10-14",
     "volume": "47",
     "issue": "41",
@@ -4053,6 +4232,7 @@
       "Los M"
     ],
     "journal": "J Leukoc Biol",
+    "journalTitle": "Journal of leukocyte biology",
     "date": "2008-06-01",
     "volume": "83",
     "issue": "6",
@@ -4080,6 +4260,7 @@
       "Skaar EP"
     ],
     "journal": "Science",
+    "journalTitle": "Science (New York, N.Y.)",
     "date": "2008-02-15",
     "volume": "319",
     "issue": "5865",
@@ -4104,6 +4285,7 @@
       "Los M"
     ],
     "journal": "Biochim Biophys Acta",
+    "journalTitle": "Biochimica et biophysica acta",
     "date": "2008-02-01",
     "volume": "1783",
     "issue": "2",
@@ -4118,6 +4300,7 @@
       "Chazin WJ"
     ],
     "journal": "Structure",
+    "journalTitle": "Structure (London, England : 1993)",
     "date": "2008-01-01",
     "volume": "16",
     "issue": "1",
@@ -4137,6 +4320,7 @@
       "Chazin WJ"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2007-11-16",
     "volume": "282",
     "issue": "46",
@@ -4156,6 +4340,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "2007-06-12",
     "volume": "46",
     "issue": "23",
@@ -4170,6 +4355,7 @@
       "Chazin WJ"
     ],
     "journal": "Sci STKE",
+    "journalTitle": "Science's STKE : signal transduction knowledge environment",
     "date": "2007-05-29",
     "volume": "2007",
     "issue": "388",
@@ -4189,6 +4375,7 @@
       "Cortez D"
     ],
     "journal": "Mol Cell Biol",
+    "journalTitle": "Molecular and cellular biology",
     "date": "2007-05-01",
     "volume": "27",
     "issue": "9",
@@ -4207,6 +4394,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "2006-12-19",
     "volume": "45",
     "issue": "50",
@@ -4230,6 +4418,7 @@
       "Fanning E"
     ],
     "journal": "EMBO J",
+    "journalTitle": "The EMBO journal",
     "date": "2006-11-29",
     "volume": "25",
     "issue": "23",
@@ -4246,6 +4435,7 @@
       "Chazin WJ"
     ],
     "journal": "Calcium Bind Proteins",
+    "journalTitle": "Calcium binding proteins",
     "date": "2006-10-01",
     "volume": "1",
     "issue": "4",
@@ -4262,6 +4452,7 @@
       "Rance M"
     ],
     "journal": "J Mol Biol",
+    "journalTitle": "Journal of molecular biology",
     "date": "2006-04-07",
     "volume": "357",
     "issue": "4",
@@ -4282,6 +4473,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochem Biophys Res Commun",
+    "journalTitle": "Biochemical and biophysical research communications",
     "date": "2006-03-31",
     "volume": "342",
     "issue": "1",
@@ -4303,6 +4495,7 @@
       "Christodoulou J"
     ],
     "journal": "J Mol Biol",
+    "journalTitle": "Journal of molecular biology",
     "date": "2006-03-24",
     "volume": "357",
     "issue": "2",
@@ -4322,6 +4515,7 @@
       "Chazin WJ"
     ],
     "journal": "Proc Natl Acad Sci U S A",
+    "journalTitle": "Proceedings of the National Academy of Sciences of the United States of America",
     "date": "2006-03-07",
     "volume": "103",
     "issue": "10",
@@ -4341,6 +4535,7 @@
       "Chazin WJ"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2006-02-03",
     "volume": "281",
     "issue": "5",
@@ -4361,6 +4556,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "2006-01-10",
     "volume": "45",
     "issue": "1",
@@ -4384,6 +4580,7 @@
       "Makino H"
     ],
     "journal": "Arthritis Res Ther",
+    "journalTitle": "Arthritis research & therapy",
     "date": "2006-01-01",
     "volume": "8",
     "issue": "3",
@@ -4399,6 +4596,7 @@
       "Chazin WJ"
     ],
     "journal": "Structure",
+    "journalTitle": "Structure (London, England : 1993)",
     "date": "2005-12-01",
     "volume": "13",
     "issue": "12",
@@ -4420,6 +4618,7 @@
       "O'Brien RM"
     ],
     "journal": "Mol Endocrinol",
+    "journalTitle": "Molecular endocrinology (Baltimore, Md.)",
     "date": "2005-12-01",
     "volume": "19",
     "issue": "12",
@@ -4437,6 +4636,7 @@
       "Yui S"
     ],
     "journal": "Mediators Inflamm",
+    "journalTitle": "Mediators of inflammation",
     "date": "2005-10-24",
     "volume": "2005",
     "issue": "5",
@@ -4457,6 +4657,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "2005-07-12",
     "volume": "44",
     "issue": "27",
@@ -4474,6 +4675,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "2005-05-03",
     "volume": "44",
     "issue": "17",
@@ -4494,6 +4696,7 @@
       "Chazin WJ"
     ],
     "journal": "Nat Struct Mol Biol",
+    "journalTitle": "Nature structural & molecular biology",
     "date": "2005-04-01",
     "volume": "12",
     "issue": "4",
@@ -4514,6 +4717,7 @@
       "Pastrana-Rios B"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "2005-02-22",
     "volume": "44",
     "issue": "7",
@@ -4535,6 +4739,7 @@
       "Gould KL"
     ],
     "journal": "Mol Cell Biol",
+    "journalTitle": "Molecular and cellular biology",
     "date": "2005-01-01",
     "volume": "25",
     "issue": "1",
@@ -4551,6 +4756,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochim Biophys Acta",
+    "journalTitle": "Biochimica et biophysica acta",
     "date": "2004-12-06",
     "volume": "1742",
     "issue": "1-3",
@@ -4567,6 +4773,7 @@
       "Chazin WJ"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2004-12-03",
     "volume": "279",
     "issue": "49",
@@ -4584,6 +4791,7 @@
       "Limbird LE"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2004-11-05",
     "volume": "279",
     "issue": "45",
@@ -4599,6 +4807,7 @@
       "Chazin WJ"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2004-07-23",
     "volume": "279",
     "issue": "30",
@@ -4616,6 +4825,7 @@
       "Chazin WJ"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2004-07-09",
     "volume": "279",
     "issue": "28",
@@ -4631,6 +4841,7 @@
       "Chazin WJ"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2004-06-11",
     "volume": "279",
     "issue": "24",
@@ -4652,6 +4863,7 @@
       "Chazin WJ"
     ],
     "journal": "J Am Chem Soc",
+    "journalTitle": "Journal of the American Chemical Society",
     "date": "2004-05-19",
     "volume": "126",
     "issue": "19",
@@ -4671,6 +4883,7 @@
       "Chazin WJ"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2004-04-16",
     "volume": "279",
     "issue": "16",
@@ -4690,6 +4903,7 @@
       "Balser JR"
     ],
     "journal": "Nat Struct Mol Biol",
+    "journalTitle": "Nature structural & molecular biology",
     "date": "2004-03-01",
     "volume": "11",
     "issue": "3",
@@ -4709,6 +4923,7 @@
       "Chazin WJ"
     ],
     "journal": "J Biomol NMR",
+    "journalTitle": "Journal of biomolecular NMR",
     "date": "2004-02-01",
     "volume": "28",
     "issue": "2",
@@ -4727,6 +4942,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "2003-12-16",
     "volume": "42",
     "issue": "49",
@@ -4747,6 +4963,7 @@
       "Gomez-Paloma L"
     ],
     "journal": "Chembiochem",
+    "journalTitle": "Chembiochem : a European journal of chemical biology",
     "date": "2003-11-07",
     "volume": "4",
     "issue": "11",
@@ -4765,6 +4982,7 @@
       "Chazin WJ"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2003-10-17",
     "volume": "278",
     "issue": "42",
@@ -4783,6 +5001,7 @@
       "Choi BS"
     ],
     "journal": "Nucleic Acids Res",
+    "journalTitle": "Nucleic acids research",
     "date": "2003-08-15",
     "volume": "31",
     "issue": "16",
@@ -4798,6 +5017,7 @@
       "Chazin WJ"
     ],
     "journal": "J Mol Biol",
+    "journalTitle": "Journal of molecular biology",
     "date": "2003-07-11",
     "volume": "330",
     "issue": "3",
@@ -4813,6 +5033,7 @@
       "Chazin WJ"
     ],
     "journal": "Structure",
+    "journalTitle": "Structure (London, England : 1993)",
     "date": "2003-07-01",
     "volume": "11",
     "issue": "7",
@@ -4831,6 +5052,7 @@
       "Gould KL"
     ],
     "journal": "Nat Struct Biol",
+    "journalTitle": "Nature structural biology",
     "date": "2003-04-01",
     "volume": "10",
     "issue": "4",
@@ -4847,6 +5069,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochem Biophys Res Commun",
+    "journalTitle": "Biochemical and biophysical research communications",
     "date": "2003-01-31",
     "volume": "301",
     "issue": "1",
@@ -4868,6 +5091,7 @@
       "Chazin WJ"
     ],
     "journal": "Protein Sci",
+    "journalTitle": "Protein science : a publication of the Protein Society",
     "date": "2002-10-01",
     "volume": "11",
     "issue": "10",
@@ -4888,6 +5112,7 @@
       "Chazin WJ"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2002-08-09",
     "volume": "277",
     "issue": "32",
@@ -4903,6 +5128,7 @@
       "Chazin WJ"
     ],
     "journal": "Curr Opin Struct Biol",
+    "journalTitle": "Current opinion in structural biology",
     "date": "2002-08-01",
     "volume": "12",
     "issue": "4",
@@ -4922,6 +5148,7 @@
       "Chazin WJ"
     ],
     "journal": "J Biomol NMR",
+    "journalTitle": "Journal of biomolecular NMR",
     "date": "2002-07-01",
     "volume": "23",
     "issue": "3",
@@ -4940,6 +5167,7 @@
       "Yamazaki M"
     ],
     "journal": "Mediators Inflamm",
+    "journalTitle": "Mediators of inflammation",
     "date": "2002-06-01",
     "volume": "11",
     "issue": "3",
@@ -4956,6 +5184,7 @@
       "Chazin WJ"
     ],
     "journal": "J Mol Biol",
+    "journalTitle": "Journal of molecular biology",
     "date": "2002-03-22",
     "volume": "317",
     "issue": "2",
@@ -4974,6 +5203,7 @@
       "Chazin WJ"
     ],
     "journal": "Protein Sci",
+    "journalTitle": "Protein science : a publication of the Protein Society",
     "date": "2002-02-01",
     "volume": "11",
     "issue": "2",
@@ -4989,6 +5219,7 @@
       "Chazin WJ"
     ],
     "journal": "Nat Struct Biol",
+    "journalTitle": "Nature structural biology",
     "date": "2001-11-01",
     "volume": "8",
     "issue": "11",
@@ -5007,6 +5238,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochem Biophys Res Commun",
+    "journalTitle": "Biochemical and biophysical research communications",
     "date": "2001-10-26",
     "volume": "288",
     "issue": "2",
@@ -5028,6 +5260,7 @@
       "Arrowsmith CH"
     ],
     "journal": "J Mol Biol",
+    "journalTitle": "Journal of molecular biology",
     "date": "2001-09-07",
     "volume": "312",
     "issue": "1",
@@ -5049,6 +5282,7 @@
       "Chazin WJ"
     ],
     "journal": "Cell",
+    "journalTitle": "Cell",
     "date": "2000-10-27",
     "volume": "103",
     "issue": "3",
@@ -5067,6 +5301,7 @@
       "Harper JF"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "2000-10-03",
     "volume": "39",
     "issue": "39",
@@ -5084,6 +5319,7 @@
       "Chazin WJ"
     ],
     "journal": "J Infect Dis",
+    "journalTitle": "The Journal of infectious diseases",
     "date": "2000-10-01",
     "volume": "182",
     "issue": "4",
@@ -5103,6 +5339,7 @@
       "Chazin WJ"
     ],
     "journal": "J Mol Biol",
+    "journalTitle": "Journal of molecular biology",
     "date": "2000-07-28",
     "volume": "300",
     "issue": "5",
@@ -5119,6 +5356,7 @@
       "Chazin WJ"
     ],
     "journal": "J Biomol NMR",
+    "journalTitle": "Journal of biomolecular NMR",
     "date": "2000-06-01",
     "volume": "17",
     "issue": "2",
@@ -5142,6 +5380,7 @@
       "Edwards AM"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "2000-04-14",
     "volume": "275",
     "issue": "15",
@@ -5161,6 +5400,7 @@
       "New Collective Author"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "2000-04-11",
     "volume": "39",
     "issue": "14",
@@ -5178,6 +5418,7 @@
       "Chazin WJ"
     ],
     "journal": "Nat Struct Biol",
+    "journalTitle": "Nature structural biology",
     "date": "2000-03-01",
     "volume": "7",
     "issue": "3",
@@ -5195,6 +5436,7 @@
       "Edwards AM"
     ],
     "journal": "Cold Spring Harb Symp Quant Biol",
+    "journalTitle": "Cold Spring Harbor symposia on quantitative biology",
     "date": "2000-01-01",
     "volume": "65",
     "issue": "",
@@ -5217,6 +5459,7 @@
       "Chazin WJ"
     ],
     "journal": "Proc Natl Acad Sci U S A",
+    "journalTitle": "Proceedings of the National Academy of Sciences of the United States of America",
     "date": "1999-08-03",
     "volume": "96",
     "issue": "16",
@@ -5233,6 +5476,7 @@
       "Chazin WJ"
     ],
     "journal": "J Biomol NMR",
+    "journalTitle": "Journal of biomolecular NMR",
     "date": "1999-03-01",
     "volume": "13",
     "issue": "3",
@@ -5248,6 +5492,7 @@
       "Chazin WJ"
     ],
     "journal": "Biometals",
+    "journalTitle": "Biometals : an international journal on the role of metal ions in biology, biochemistry, and medicine",
     "date": "1998-12-01",
     "volume": "11",
     "issue": "4",
@@ -5268,6 +5513,7 @@
       "Goodin DB"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "1998-12-01",
     "volume": "37",
     "issue": "48",
@@ -5288,6 +5534,7 @@
       "Linse S"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "1998-06-23",
     "volume": "37",
     "issue": "25",
@@ -5303,6 +5550,7 @@
       "Chazin WJ"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "1998-05-15",
     "volume": "273",
     "issue": "20",
@@ -5323,6 +5571,7 @@
       "Chazin WJ"
     ],
     "journal": "Structure",
+    "journalTitle": "Structure (London, England : 1993)",
     "date": "1998-02-15",
     "volume": "6",
     "issue": "2",
@@ -5338,6 +5587,7 @@
       "Chazin WJ"
     ],
     "journal": "Protein Sci",
+    "journalTitle": "Protein science : a publication of the Protein Society",
     "date": "1998-02-01",
     "volume": "7",
     "issue": "2",
@@ -5353,6 +5603,7 @@
       "Chazin WJ"
     ],
     "journal": "J Biomol NMR",
+    "journalTitle": "Journal of biomolecular NMR",
     "date": "1998-01-01",
     "volume": "11",
     "issue": "1",
@@ -5369,6 +5620,7 @@
       "Chazin WJ"
     ],
     "journal": "J Biomol NMR",
+    "journalTitle": "Journal of biomolecular NMR",
     "date": "1997-10-01",
     "volume": "10",
     "issue": "3",
@@ -5388,6 +5640,7 @@
       "Chazin WJ"
     ],
     "journal": "J Mol Biol",
+    "journalTitle": "Journal of molecular biology",
     "date": "1997-09-19",
     "volume": "272",
     "issue": "2",
@@ -5405,6 +5658,7 @@
       "Chazin WJ"
     ],
     "journal": "Proc Natl Acad Sci U S A",
+    "journalTitle": "Proceedings of the National Academy of Sciences of the United States of America",
     "date": "1997-08-19",
     "volume": "94",
     "issue": "17",
@@ -5422,6 +5676,7 @@
       "Palmer AG 3rd"
     ],
     "journal": "J Biomol NMR",
+    "journalTitle": "Journal of biomolecular NMR",
     "date": "1997-04-01",
     "volume": "9",
     "issue": "3",
@@ -5440,6 +5695,7 @@
       "Chazin WJ"
     ],
     "journal": "Protein Sci",
+    "journalTitle": "Protein science : a publication of the Protein Society",
     "date": "1996-11-01",
     "volume": "5",
     "issue": "11",
@@ -5455,6 +5711,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "1996-03-19",
     "volume": "35",
     "issue": "11",
@@ -5471,6 +5728,7 @@
       "Chazin WJ"
     ],
     "journal": "J Mol Biol",
+    "journalTitle": "Journal of molecular biology",
     "date": "1995-09-08",
     "volume": "252",
     "issue": "1",
@@ -5492,6 +5750,7 @@
       "Chazin WJ"
     ],
     "journal": "Nat Struct Biol",
+    "journalTitle": "Nature structural biology",
     "date": "1995-09-01",
     "volume": "2",
     "issue": "9",
@@ -5506,6 +5765,7 @@
       "Chazin WJ"
     ],
     "journal": "Nat Struct Biol",
+    "journalTitle": "Nature structural biology",
     "date": "1995-09-01",
     "volume": "2",
     "issue": "9",
@@ -5522,6 +5782,7 @@
       "Chazin WJ"
     ],
     "journal": "J Mol Biol",
+    "journalTitle": "Journal of molecular biology",
     "date": "1995-06-02",
     "volume": "249",
     "issue": "2",
@@ -5538,6 +5799,7 @@
       "Chazin WJ"
     ],
     "journal": "Protein Sci",
+    "journalTitle": "Protein science : a publication of the Protein Society",
     "date": "1995-06-01",
     "volume": "4",
     "issue": "6",
@@ -5553,6 +5815,7 @@
       "Chazin WJ"
     ],
     "journal": "Protein Sci",
+    "journalTitle": "Protein science : a publication of the Protein Society",
     "date": "1995-06-01",
     "volume": "4",
     "issue": "6",
@@ -5569,6 +5832,7 @@
       "Chazin WJ"
     ],
     "journal": "Proc Natl Acad Sci U S A",
+    "journalTitle": "Proceedings of the National Academy of Sciences of the United States of America",
     "date": "1995-05-23",
     "volume": "92",
     "issue": "11",
@@ -5586,6 +5850,7 @@
       "Chazin WJ"
     ],
     "journal": "Methods Enzymol",
+    "journalTitle": "Methods in enzymology",
     "date": "1995-01-01",
     "volume": "261",
     "issue": "",
@@ -5601,6 +5866,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "1994-09-27",
     "volume": "33",
     "issue": "38",
@@ -5618,6 +5884,7 @@
       "Huang B"
     ],
     "journal": "J Biol Chem",
+    "journalTitle": "The Journal of biological chemistry",
     "date": "1994-06-03",
     "volume": "269",
     "issue": "22",
@@ -5636,6 +5903,7 @@
       "Chazin WJ"
     ],
     "journal": "Nat Struct Biol",
+    "journalTitle": "Nature structural biology",
     "date": "1994-04-01",
     "volume": "1",
     "issue": "4",
@@ -5654,6 +5922,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "1993-09-21",
     "volume": "32",
     "issue": "37",
@@ -5671,6 +5940,7 @@
       "Chazin WJ"
     ],
     "journal": "J Mol Biol",
+    "journalTitle": "Journal of molecular biology",
     "date": "1993-06-05",
     "volume": "231",
     "issue": "3",
@@ -5686,6 +5956,7 @@
       "Chazin WJ"
     ],
     "journal": "J Mol Biol",
+    "journalTitle": "Journal of molecular biology",
     "date": "1993-05-20",
     "volume": "231",
     "issue": "2",
@@ -5702,6 +5973,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "1993-01-12",
     "volume": "32",
     "issue": "1",
@@ -5719,6 +5991,7 @@
       "Chazin WJ"
     ],
     "journal": "J Mol Biol",
+    "journalTitle": "Journal of molecular biology",
     "date": "1992-10-20",
     "volume": "227",
     "issue": "4",
@@ -5733,6 +6006,7 @@
       "Chazin WJ"
     ],
     "journal": "Curr Opin Biotechnol",
+    "journalTitle": "Current opinion in biotechnology",
     "date": "1992-08-01",
     "volume": "3",
     "issue": "4",
@@ -5752,6 +6026,7 @@
       "Chazin WJ"
     ],
     "journal": "FEBS Lett",
+    "journalTitle": "FEBS letters",
     "date": "1992-06-01",
     "volume": "303",
     "issue": "2-3",
@@ -5770,6 +6045,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "1992-05-26",
     "volume": "31",
     "issue": "20",
@@ -5787,6 +6063,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "1992-05-12",
     "volume": "31",
     "issue": "18",
@@ -5803,6 +6080,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "1992-02-04",
     "volume": "31",
     "issue": "4",
@@ -5819,6 +6097,7 @@
       "Chazin WJ"
     ],
     "journal": "Int J Biol Macromol",
+    "journalTitle": "International journal of biological macromolecules",
     "date": "1992-02-01",
     "volume": "14",
     "issue": "1",
@@ -5836,6 +6115,7 @@
       "Leupin W"
     ],
     "journal": "Nucleic Acids Res",
+    "journalTitle": "Nucleic acids research",
     "date": "1991-10-25",
     "volume": "19",
     "issue": "20",
@@ -5855,6 +6135,7 @@
       "Wright PE"
     ],
     "journal": "J Mol Biol",
+    "journalTitle": "Journal of molecular biology",
     "date": "1991-09-20",
     "volume": "221",
     "issue": "2",
@@ -5869,6 +6150,7 @@
       "Chazin WJ"
     ],
     "journal": "Curr Opin Biotechnol",
+    "journalTitle": "Current opinion in biotechnology",
     "date": "1991-08-01",
     "volume": "2",
     "issue": "4",
@@ -5885,6 +6167,7 @@
       "Chazin WJ"
     ],
     "journal": "J Mol Biol",
+    "journalTitle": "Journal of molecular biology",
     "date": "1991-07-05",
     "volume": "220",
     "issue": "1",
@@ -5902,6 +6185,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "1991-01-22",
     "volume": "30",
     "issue": "3",
@@ -5919,6 +6203,7 @@
       "Chazin WJ"
     ],
     "journal": "J Mol Biol",
+    "journalTitle": "Journal of molecular biology",
     "date": "1990-06-20",
     "volume": "213",
     "issue": "4",
@@ -5935,6 +6220,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "1990-06-19",
     "volume": "29",
     "issue": "24",
@@ -5952,6 +6238,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "1990-05-08",
     "volume": "29",
     "issue": "18",
@@ -5971,6 +6258,7 @@
       "Forsén S"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "1989-10-17",
     "volume": "28",
     "issue": "21",
@@ -5987,6 +6275,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "1989-08-22",
     "volume": "28",
     "issue": "17",
@@ -6003,6 +6292,7 @@
       "Chazin WJ"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "1989-07-11",
     "volume": "28",
     "issue": "14",
@@ -6023,6 +6313,7 @@
       "Forsén S"
     ],
     "journal": "Proc Natl Acad Sci U S A",
+    "journalTitle": "Proceedings of the National Academy of Sciences of the United States of America",
     "date": "1989-04-01",
     "volume": "86",
     "issue": "7",
@@ -6042,6 +6333,7 @@
       "Wüthrich K"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "1989-02-21",
     "volume": "28",
     "issue": "4",
@@ -6059,6 +6351,7 @@
       "Wright PE"
     ],
     "journal": "Methods Enzymol",
+    "journalTitle": "Methods in enzymology",
     "date": "1989-01-01",
     "volume": "176",
     "issue": "",
@@ -6075,6 +6368,7 @@
       "Wright PE"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "1988-12-27",
     "volume": "27",
     "issue": "26",
@@ -6092,6 +6386,7 @@
       "Wright PE"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "1988-10-04",
     "volume": "27",
     "issue": "20",
@@ -6107,6 +6402,7 @@
       "Wright PE"
     ],
     "journal": "J Mol Biol",
+    "journalTitle": "Journal of molecular biology",
     "date": "1988-08-05",
     "volume": "202",
     "issue": "3",
@@ -6123,6 +6419,7 @@
       "Wright PE"
     ],
     "journal": "J Mol Biol",
+    "journalTitle": "Journal of molecular biology",
     "date": "1988-08-05",
     "volume": "202",
     "issue": "3",
@@ -6143,6 +6440,7 @@
       "Wright PE"
     ],
     "journal": "Science",
+    "journalTitle": "Science (New York, N.Y.)",
     "date": "1988-04-15",
     "volume": "240",
     "issue": "4850",
@@ -6166,6 +6464,7 @@
       "Tschesche H"
     ],
     "journal": "Biol Chem Hoppe Seyler",
+    "journalTitle": "Biological chemistry Hoppe-Seyler",
     "date": "1987-12-01",
     "volume": "368",
     "issue": "12",
@@ -6182,6 +6481,7 @@
       "Wright PE"
     ],
     "journal": "FEBS Lett",
+    "journalTitle": "FEBS letters",
     "date": "1987-09-28",
     "volume": "222",
     "issue": "1",
@@ -6197,6 +6497,7 @@
       "Wright PE"
     ],
     "journal": "Biopolymers",
+    "journalTitle": "Biopolymers",
     "date": "1987-06-01",
     "volume": "26",
     "issue": "6",
@@ -6215,6 +6516,7 @@
       "Wüthrich K"
     ],
     "journal": "Biochemistry",
+    "journalTitle": "Biochemistry",
     "date": "1986-10-07",
     "volume": "25",
     "issue": "20",
@@ -6234,6 +6536,7 @@
       "Leupin W"
     ],
     "journal": "J Mol Biol",
+    "journalTitle": "Journal of molecular biology",
     "date": "1986-08-05",
     "volume": "190",
     "issue": "3",
@@ -6251,6 +6554,7 @@
       "Wüthrich K"
     ],
     "journal": "Eur J Biochem",
+    "journalTitle": "European journal of biochemistry",
     "date": "1985-10-15",
     "volume": "152",
     "issue": "2",

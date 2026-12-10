@@ -116,6 +116,7 @@ function toPublication(record) {
     title: plainText(record.title ?? ''),
     authors: (record.authors ?? []).map((a) => a.name),
     journal: record.source,
+    journalTitle: record.fulljournalname,
     date: String(record.sortpubdate ?? '')
       .slice(0, 10)
       .replaceAll('/', '-'),
